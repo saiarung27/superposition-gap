@@ -1,0 +1,27 @@
+# Lean check
+
+Lean 4.37.1 with Mathlib v4.37.1. Build with `lake exe cache get && lake build`, then
+`lake env lean SuperGap/Axioms.lean`. With an existing Mathlib checkout, `MATHLIB=/path ./run.sh` compiles
+the same files and stops at the first error. The compiled files were also replayed with `leanchecker`.
+There is no `sorry`, and only the standard axioms
+`propext`, `Classical.choice` and `Quot.sound` are used.
+
+| Paper | Lean | Covered |
+|---|---|---|
+| Number of networks of size at most B | `card_nets` | yes, with `2^B` in place of `2^(B+1)` |
+| Theorem 3 (a), (b), (c) | `lower_a`, `lower_b`, `lower_c_indep`, `lower_c_same` | yes; (a) and (b) as counts of codes |
+| Equations (1), (2) | `matching`, `parity` | yes |
+| Lemma 5 | `table`, `tableStage` | yes, with width |
+| Lemma 6 | `exists_hash`, `dictStage`, `dictStage_width` | yes, with width; both hash levels use Toeplitz seeds |
+| Lemma 7 | `separation_two`, `separation_le_one`, `sepStage` | yes, with width |
+| Lemma 8 | `write_products` and the last layers of `designed_perm_core`, `designed_and_core` | parts (i) to (iii) of the code |
+| Lemma 9 | `p1_fails`, `p2_fails` | yes; bounds `m^3 (2/q)^w` and `1/m^2` |
+| Lemma 10 | `Setup.decoding`, `Setup.realize9` | yes |
+| Theorem 1 | `theorem1_perm`, `theorem1_and` | yes, for the code with parts (i) to (iii); width at most `700 sqrt(m log2 m)` |
+| Theorem 2 (a) | `upper`, `upper_block` | yes, for `m >= 16`, with depth 11, width `110 w q`, `m log2 m <= q^2 <= 4 m log2 m` |
+| Theorem 2 (b) | `theorem2_and` | yes, with depth 27 and explicit width |
+| Corollary 4 | `corollary4` | yes, for networks of any depth |
+
+All network statements are about `Net` and bound the size by `12 n^2` bits per layer.
+Not covered: part (iv) of the designed code and the remark that it can be read by a linear map, the
+simplification of `m^3 (2/q)^w` to the form in the paper, and all statements about other papers.

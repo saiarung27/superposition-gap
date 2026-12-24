@@ -1,0 +1,30 @@
+import SuperGap.Final
+open SuperGap
+#print axioms card_nets
+#print axioms lower_a
+#print axioms lower_b
+#print axioms lower_c_indep
+#print axioms lower_c_same
+#print axioms matching
+#print axioms parity
+#print axioms table
+#print axioms separation_two
+#print axioms separation_le_one
+#print axioms write_products
+#print axioms Setup.decoding
+#print axioms Setup.write_out
+#print axioms p1_fails
+#print axioms p2_fails
+#print axioms dict_output
+#print axioms random_codes
+#print axioms Setup.realize9
+#print axioms Setup.realize
+#print axioms Net.Small.size_le
+#print axioms upper
+#print axioms exists_hash
+#print axioms dictStage
+#print axioms dictStage_width
+#print axioms theorem1_perm
+#print axioms theorem1_and
+#print axioms theorem2_and
+#print axioms corollary4
