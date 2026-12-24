@@ -1,4 +1,4 @@
-"""Second check of paper/gap.tex, written from the formulas in the text (not from net.py).
+"""Second check of the paper, written from the formulas in the text (not from net.py).
 Small sizes, exact integer arithmetic, every input with at most two active features."""
 import itertools, math, sys
 import numpy as np

@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "The logarithmic gap for computation in superposition is the cost of the dictionary"
+type: software
+authors:
+  - family-names: Gunuganti
+    given-names: Sai Arun
+repository-code: "https://github.com/saiarung27/superposition-gap"
+license: Apache-2.0
+version: "1.0.0"
+date-released: "2026-12-24"
