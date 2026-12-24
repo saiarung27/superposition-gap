@@ -1,5 +1,7 @@
 # The logarithmic gap for computation in superposition
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25605982.svg)](https://doi.org/10.5281/zenodo.25605982)
+
 A neural network computes *in superposition* when it handles more features than it has neurons. Adler and Shavit ([arXiv:2409.15318](https://arxiv.org/abs/2409.15318)) asked how few neurons this takes. Two basic tasks are to permute m features and to compute m′ pairwise ANDs of m features. For networks of constant depth with O(1) bits per parameter on average, they proved that most instances need Ω(√(m′ log m′)) neurons and that O(√m′ · log m′) are enough, where m′ = m for permutations. That leaves a factor of √(log m′).
 
 This repository contains a paper, a Lean 4 proof and test programs that show where the factor comes from:
