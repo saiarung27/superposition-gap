@@ -1,8 +1,10 @@
 # Lean check
 
-Lean 4.37.1 with Mathlib v4.37.1. Build with `lake exe cache get && lake build`, then
+Lean 4.38.0-rc2 with Mathlib v4.38.0-rc2. Build with `lake exe cache get && lake build`, then
 `lake env lean SuperGap/Axioms.lean`. With an existing Mathlib checkout, `MATHLIB=/path ./run.sh` compiles
-the same files and stops at the first error. The compiled files were also replayed with `leanchecker`.
+the same files and stops at the first error. The 28 results listed in
+`SuperGap/Axioms.lean`, with everything they depend on, were also exported with
+`lake env leanexport SuperGap.Final -- <names>` and accepted by `leanchecker --from-export`.
 There is no `sorry`, and only the standard axioms
 `propext`, `Classical.choice` and `Quot.sound` are used.
 
