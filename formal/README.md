@@ -32,9 +32,10 @@ simplification of `m^3 (2/q)^w` to the form in the paper, and all statements abo
 
 These files are not part of the paper on Zenodo. The proofs are written out in
 [`notes/threshold-readout.md`](../notes/threshold-readout.md) and
-[`notes/threshold-upper-bound.md`](../notes/threshold-upper-bound.md), and
-[`notes/sharp-threshold.md`](../notes/sharp-threshold.md). Print their axioms with
-`lake env lean SuperGap/SignedAxioms.lean` and `lake env lean SuperGap/ThresholdAxioms.lean`.
+[`notes/threshold-upper-bound.md`](../notes/threshold-upper-bound.md),
+[`notes/sharp-threshold.md`](../notes/sharp-threshold.md) and
+[`notes/stacking.md`](../notes/stacking.md). Print their axioms with
+`lake env lean SuperGap/SignedAxioms.lean`, `lake env lean SuperGap/ThresholdAxioms.lean` and `lake env lean SuperGap/StackAxioms.lean`.
 The main results below were also accepted by `leanchecker --from-export`.
 
 | Result | Lean | Covered |
@@ -44,5 +45,6 @@ The main results below were also accepted by `leanchecker --from-export`.
 | The counting method cannot demand more than about `4 log2 d` bits per feature under threshold readout (Theorem B) | `thresholdB`, `tripleB_abstract`, `mode_exists` (`ThresholdB.lean`) | yes |
 | A network of width `Θ(sqrt(m log m))` decodes correctly under threshold readout (Theorem C) | `decode_correct` (`ThresholdC.lean`), `E1_union`, `E3_union`, `E2_bound` (`ThresholdProb.lean`), `load_tail` (`ThresholdCLoad.lean`), `thresholdC_main` (`ThresholdCMain.lean`), `netC_yout`, `netC_mem_nets` (`ThresholdCNet.lean`) | yes: `thresholdC_limit` (`SignedLimit.lean`) states it as a limit, for density above `a log m` with any `a > 1` and up to `(log m)^2`; `sparse_fails` (`SharpNeg.lean`) shows failure for `a < 1` |
 | **Theorem D**: at every density up to `(log m)^2`, a network of width `O(sqrt(m log m))` with `O(m log m)` bits succeeds with probability at least `(1-(1-p)^n)^m - o(1)`, and nothing can do better | `decodeD` (`SharpDecode.lean`), `Pr_*` (`SharpProb.lean`), `thresholdD_main` (`SharpMain.lean`), `netD_youtD`, `netD_mem_nets`, `zero_pattern_fails`, `Pr_no_zero` (`SharpNet.lean`), estimates (`SharpEst.lean`), `thresholdD_limit`, `thresholdD_upper` (`SharpLimit.lean`) | yes, including the limit. 0/1 codes only |
+| **Theorem E (stacking)**: any number of layers can follow each other at width `O(sqrt(m log m))`, each step a block of depth 24 with `O(m log m)` bits, and the state after every step is read correctly | `rep_read`, `rep_out` (`StackSem.lean`), `net_append`, `Rz.par` (`StackPar.lean`), `block` (`StackBlock.lean`), `stacks_of_blocks`, `stacking` (`StackLimit.lean`) | yes, including the limit. 0/1 codes, density `a log m` to `(log m)^2` with `a > 1`; the first input is given in the compact format |
 | Theorem A for any column law and any capture rule; ±1 codes in particular | `thresholdA_gen`, `thresholdA_gen_bits`, `thresholdA_signed` (`SignedThreshold.lean`) | yes |
 | Theorem C for ±1 output codes | `decodeS_correct` (`SignedThreshold.lean`), `meet_code_law`, `thresholdCS_main` (`SignedThresholdMain.lean`) | yes: `thresholdCS_limit` (`SignedLimit.lean`) states it as a limit, for density above `a log m` with any `a > 2` and up to `(log m)^2`. `thresholdCS_upper_net` and `sparseS_fails` (`SharpNeg.lean`) show that density below `a log m`, `a < 2`, fails for every ReLU network |

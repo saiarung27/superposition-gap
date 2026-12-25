@@ -187,11 +187,9 @@ and average over the output code.
   from exact writing (Theorem 3(c) and Corollary 4 of the paper).
 - It covers every density L ≥ a ln m with a > 1. Below (1 − η) ln m the problem cannot be solved
   at all. The window L = (1 + o(1)) ln m is settled by Theorem D (`sharp-threshold.md`).
-- Chaining. The output lights s positions of the next code, not the whole pattern. A following
-  layer would need its input in some code it can use. Feeding these s-position outputs into a
-  second associative memory directly needs about log m/log log m positions per feature to keep
-  false positives rare (a heuristic count, not proved here). So stacking such layers in a
-  compact format is not covered and may cost a factor between 1 and √(log m/log log m).
+- Chaining. The output lights s positions of the next code, not the whole pattern. Feeding this
+  into a second associative memory directly does not seem to work at this width. A block of constant
+  depth that looks the features up in a table does work: Theorem E (`stacking.md`).
 - The constants are large and the error bound is small only for large m. The numerical check
   below uses practical constants and tests the mechanism, not the theorem's constants.
 
