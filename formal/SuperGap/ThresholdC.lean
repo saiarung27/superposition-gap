@@ -82,7 +82,7 @@ lemma yout_eq (U h : κ → Finset δ) (K : ℕ) (w : ℤ) (hK : ∀ k, K ≤ (h
 
 /-- **Theorem C, deterministic core.** Assume
 * every input set has at least `K` elements (`K` is the threshold of the hidden layer);
-* the chosen positions lie in the right patterns, `U k ⊆ c (π k)`, with `|U k| = s`;
+* the chosen positions lie in the right patterns, `U k ⊆ c (π k)`, with `|U k| ≥ s`;
 * E1: every pattern has between `ℓ` and `u` elements;
 * E2: no false positives for `A`;
 * E3: every pattern other than `π '' A` meets `⋃_{k∈A} U k` in at most `r₀` positions;
@@ -90,7 +90,7 @@ lemma yout_eq (U h : κ → Finset δ) (K : ℕ) (w : ℤ) (hK : ∀ k, K ≤ (h
 Then the threshold readout of the output is exactly `π '' A`. -/
 theorem decode_correct (c : κ → Finset δ) (π : Equiv.Perm κ) (U h : κ → Finset δ)
     {K s r₀ ℓ u : ℕ} {w : ℤ} (hK : ∀ k, K ≤ (h k).card) (hU : ∀ k, U k ⊆ c (π k))
-    (hUs : ∀ k, (U k).card = s) (A : Finset κ)
+    (hUs : ∀ k, s ≤ (U k).card) (A : Finset κ)
     (hE1lo : ∀ j, ℓ ≤ (c j).card) (hE1hi : ∀ j, (c j).card ≤ u)
     (hE2 : ∀ j, j ∉ A.biUnion U → aval U h A j < K)
     (hE3 : ∀ j, j ∉ A.image π → (c j ∩ A.biUnion U).card ≤ r₀)
@@ -119,7 +119,7 @@ theorem decode_correct (c : κ → Finset δ) (π : Equiv.Perm κ) (U h : κ →
     have hsub : U k ⊆ c (π k) ∩ A.biUnion U :=
       subset_inter (hU k) (subset_biUnion_of_mem U hk)
     have hs : (s : ℤ) ≤ ((c (π k) ∩ A.biUnion U).card : ℤ) := by
-      rw [← hUs k]; exact_mod_cast card_le_card hsub
+      exact_mod_cast (hUs k).trans (card_le_card hsub)
     have hhi : ((c (π k)).card : ℤ) ≤ u := by exact_mod_cast hE1hi (π k)
     have : w * (s : ℤ) ≤ w * ((c (π k) ∩ A.biUnion U).card : ℤ) :=
       mul_le_mul_of_nonneg_left hs hw0.le
