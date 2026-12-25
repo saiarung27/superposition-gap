@@ -235,4 +235,205 @@ theorem share_bound {p : ℝ} (h0 : 0 ≤ p) (h1 : p ≤ 1) (j : κ)
     _ = (M.choose r : ℝ) * p ^ r := by rw [← sum_mul, Wt_sum, one_mul, mul_comm]
 
 end Codes
+
+section Unions
+variable {κ δ : Type*} [Fintype κ] [DecidableEq κ] [Fintype δ] [DecidableEq δ]
+open Classical
+
+lemma ite_exists_univ {ι : Type*} [Fintype ι] (P : ι → Prop) :
+    (if ∃ j, P j then (1 : ℝ) else 0) ≤ ∑ j, if P j then (1 : ℝ) else 0 := by
+  have := ite_exists_le (univ : Finset ι) P
+  simpa using this
+
+/-- Marginal of one column under the product measure. -/
+lemma Wt_marginal (p : ℝ) (j : κ) (f : (δ → Bool) → ℝ) :
+    ∑ c : κ → δ → Bool, Wt p c * f (c j) = ∑ x : δ → Bool, wt p x * f x := by
+  have h : ∀ c : κ → δ → Bool, Wt p c * f (c j)
+      = ∏ k, (wt p (c k) * if k = j then f (c k) else 1) := by
+    intro c; rw [prod_mul_distrib, Wt, prod_ite_eq' univ j, if_pos (mem_univ _)]
+  simp_rw [h]
+  refine (sum_prod (fun (k : κ) (x : δ → Bool) => wt p x * if k = j then f x else 1)).trans ?_
+  have : ∀ k, (∑ x : δ → Bool, wt p x * if k = j then f x else 1)
+      = if k = j then ∑ x : δ → Bool, wt p x * f x else 1 := by
+    intro k; by_cases hk : k = j <;> simp [hk, wt_sum]
+  simp_rw [this]; rw [prod_ite_eq' univ j, if_pos (mem_univ _)]
+
+/-- **E1 as a union bound**: `P(some pattern has fewer than ℓ or more than u ones)` is at most
+`m` times the two one-column tails. -/
+theorem E1_union {p : ℝ} (h0 : 0 ≤ p) (h1 : p ≤ 1) (ℓ u : ℕ) :
+    ∑ c : κ → δ → Bool, Wt p c *
+        (if ∃ j, ones (c j) < ℓ ∨ u < ones (c j) then 1 else 0)
+      ≤ Fintype.card κ * (∑ x : δ → Bool, wt p x * (if ones x < ℓ then 1 else 0)
+          + ∑ x : δ → Bool, wt p x * (if u < ones x then 1 else 0)) := by
+  have hWt : ∀ c : κ → δ → Bool, 0 ≤ Wt p c := fun c => prod_nonneg fun k _ => wt_nonneg h0 h1 _
+  set g : (δ → Bool) → ℝ := fun x => (if ones x < ℓ then 1 else 0) + (if u < ones x then 1 else 0)
+  have hpt : ∀ c : κ → δ → Bool, (if ∃ j, ones (c j) < ℓ ∨ u < ones (c j) then (1 : ℝ) else 0)
+      ≤ ∑ j, g (c j) := by
+    intro c
+    have hg0 : ∀ x, 0 ≤ g x := fun x => by simp only [g]; split_ifs <;> norm_num
+    by_cases h : ∃ j, ones (c j) < ℓ ∨ u < ones (c j)
+    · rw [if_pos h]
+      obtain ⟨j, hj⟩ := h
+      have h1 : (1 : ℝ) ≤ g (c j) := by
+        simp only [g]; rcases hj with hj | hj
+        · rw [if_pos hj]; split_ifs <;> norm_num
+        · rw [if_pos hj]; split_ifs <;> norm_num
+      exact h1.trans (single_le_sum (f := fun j => g (c j)) (fun j _ => hg0 _) (mem_univ j))
+    · rw [if_neg h]; exact sum_nonneg fun j _ => hg0 _
+  calc _ ≤ ∑ c : κ → δ → Bool, Wt p c * ∑ j, g (c j) :=
+        sum_le_sum fun c _ => mul_le_mul_of_nonneg_left (hpt c) (hWt c)
+    _ = ∑ j, ∑ c : κ → δ → Bool, Wt p c * g (c j) := by simp_rw [mul_sum]; rw [sum_comm]
+    _ = ∑ _j : κ, ∑ x : δ → Bool, wt p x * g x := by simp_rw [Wt_marginal]
+    _ = _ := by
+        rw [sum_const, card_univ, nsmul_eq_mul]; congr 1
+        simp only [g, mul_add, sum_add_distrib]
+
+/-- **E3 as a union bound** over a family `𝒜` of active sets of size at most `v`, when each
+feature's chosen positions are a function `rule k` of its own target column with at most `s`
+elements. -/
+theorem E3_union {p : ℝ} (h0 : 0 ≤ p) (h1 : p ≤ 1) (π : Equiv.Perm κ)
+    (rule : κ → (δ → Bool) → Finset δ) {s v r : ℕ} (hrule : ∀ k x, (rule k x).card ≤ s)
+    (𝒜 : Finset (Finset κ)) (h𝒜 : ∀ A ∈ 𝒜, A.card ≤ v) :
+    ∑ c : κ → δ → Bool, Wt p c *
+        (if ∃ A ∈ 𝒜, ∃ j, j ∉ A.image π ∧
+          r ≤ ((univ.filter fun i => c j i = true) ∩ A.biUnion fun k => rule k (c (π k))).card
+         then 1 else 0)
+      ≤ 𝒜.card * Fintype.card κ * (((v * s).choose r : ℝ) * p ^ r) := by
+  have hWt : ∀ c : κ → δ → Bool, 0 ≤ Wt p c := fun c => prod_nonneg fun k _ => wt_nonneg h0 h1 _
+  set Q : Finset κ → κ → (κ → δ → Bool) → Prop := fun A j c => j ∉ A.image π ∧
+    r ≤ ((univ.filter fun i => c j i = true) ∩ A.biUnion fun k => rule k (c (π k))).card
+  have hpt : ∀ c : κ → δ → Bool, (if ∃ A ∈ 𝒜, ∃ j, Q A j c then (1 : ℝ) else 0)
+      ≤ ∑ A ∈ 𝒜, ∑ j, if Q A j c then (1 : ℝ) else 0 := by
+    intro c
+    have hq0 : ∀ A j, (0 : ℝ) ≤ if Q A j c then 1 else 0 := fun A j => by split_ifs <;> norm_num
+    by_cases h : ∃ A ∈ 𝒜, ∃ j, Q A j c
+    · rw [if_pos h]
+      obtain ⟨A, hA, j, hj⟩ := h
+      have h1 : (1 : ℝ) ≤ ∑ j', if Q A j' c then 1 else 0 := by
+        have := single_le_sum (f := fun j' => if Q A j' c then (1 : ℝ) else 0)
+          (fun j' _ => hq0 A j') (mem_univ j)
+        simpa [hj] using this
+      exact h1.trans (single_le_sum (f := fun A => ∑ j', if Q A j' c then (1 : ℝ) else 0)
+        (fun A _ => sum_nonneg fun j _ => hq0 A j) hA)
+    · rw [if_neg h]; exact sum_nonneg fun A _ => sum_nonneg fun j _ => hq0 A j
+  have hterm : ∀ A ∈ 𝒜, ∀ j, ∑ c : κ → δ → Bool, Wt p c * (if Q A j c then 1 else 0)
+      ≤ ((v * s).choose r : ℝ) * p ^ r := by
+    intro A hA j
+    by_cases hj : j ∈ A.image π
+    · have : ∀ c : κ → δ → Bool, Wt p c * (if Q A j c then (1 : ℝ) else 0) = 0 := by
+        intro c
+        have hq : ¬ Q A j c := fun hq => hq.1 hj
+        rw [if_neg hq, mul_zero]
+      simp_rw [this]; rw [sum_const_zero]; positivity
+    · have hM : ∀ c : κ → δ → Bool, (A.biUnion fun k => rule k (c (π k))).card ≤ v * s := by
+        intro c
+        refine card_biUnion_le.trans ?_
+        calc ∑ k ∈ A, (rule k (c (π k))).card ≤ ∑ _k ∈ A, s := sum_le_sum fun k _ => hrule k _
+          _ = A.card * s := by rw [sum_const, smul_eq_mul]
+          _ ≤ v * s := Nat.mul_le_mul_right s (h𝒜 A hA)
+      have hdep : ∀ c c' : κ → δ → Bool, (∀ k, k ≠ j → c k = c' k) →
+          (A.biUnion fun k => rule k (c (π k))) = (A.biUnion fun k => rule k (c' (π k))) := by
+        intro c c' h
+        refine biUnion_congr rfl fun k hk => ?_
+        rw [h (π k) (fun e => hj (mem_image.mpr ⟨k, hk, e⟩))]
+      have := share_bound h0 h1 j (fun c => A.biUnion fun k => rule k (c (π k))) hdep (v * s) r hM
+      refine le_trans (le_of_eq ?_) this
+      refine sum_congr rfl fun c _ => ?_
+      simp only [Q, hj, not_false_eq_true, true_and]
+  calc _ ≤ ∑ c : κ → δ → Bool, Wt p c * ∑ A ∈ 𝒜, ∑ j, (if Q A j c then (1 : ℝ) else 0) :=
+        sum_le_sum fun c _ => mul_le_mul_of_nonneg_left (hpt c) (hWt c)
+    _ = ∑ A ∈ 𝒜, ∑ j, ∑ c : κ → δ → Bool, Wt p c * (if Q A j c then 1 else 0) := by
+        simp_rw [mul_sum]; rw [sum_comm]; refine sum_congr rfl fun A _ => ?_; rw [sum_comm]
+    _ ≤ ∑ _A ∈ 𝒜, ∑ _j : κ, ((v * s).choose r : ℝ) * p ^ r :=
+        sum_le_sum fun A hA => sum_le_sum fun j _ => hterm A hA j
+    _ = _ := by rw [sum_const, sum_const, card_univ, nsmul_eq_mul, nsmul_eq_mul]; ring
+
+/-- **E2 for one output position**, Bernoulli(`q`) input code: if the row `Rf h` of the memory
+depends only on input sets of features outside the active set `A`, then
+`P(a ≥ θ and |row| ≤ rmax) ≤ C(|A|·rmax, θ) q^θ`, where `a = Σ_{k∈A} |h_k ∩ row|`. -/
+theorem E2_bound {q : ℝ} (h0 : 0 ≤ q) (h1 : q ≤ 1) (A : Finset κ)
+    (Rf : (κ → δ → Bool) → Finset δ) (hR : ∀ h h', (∀ k, k ∉ A → h k = h' k) → Rf h = Rf h')
+    (θ rmax : ℕ) :
+    ∑ h : κ → δ → Bool, Wt q h *
+        (if θ ≤ ∑ k ∈ A, ((univ.filter fun i => h k i = true) ∩ Rf h).card ∧ (Rf h).card ≤ rmax
+         then 1 else 0)
+      ≤ ((A.card * rmax).choose θ : ℝ) * q ^ θ := by
+  have hWt : ∀ h : κ → δ → Bool, 0 ≤ Wt q h := fun h => prod_nonneg fun k _ => wt_nonneg h0 h1 _
+  set F : Finset (κ × δ) → (κ → δ → Bool) → ℝ :=
+    fun T h => if ∀ t ∈ T, h t.1 t.2 = true then 1 else 0
+  set G : Finset (κ × δ) → (κ → δ → Bool) → ℝ :=
+    fun T h => if T ⊆ A ×ˢ Rf h ∧ (Rf h).card ≤ rmax then 1 else 0
+  have hcard : ∀ h : κ → δ → Bool,
+      ((A ×ˢ Rf h).filter fun t => h t.1 t.2 = true).card
+        = ∑ k ∈ A, ((univ.filter fun i => h k i = true) ∩ Rf h).card := by
+    intro h
+    rw [card_filter, sum_product]
+    refine sum_congr rfl fun k _ => ?_
+    rw [← card_filter]; congr 1; ext i; simp [and_comm]
+  have hpt : ∀ h : κ → δ → Bool,
+      (if θ ≤ ∑ k ∈ A, ((univ.filter fun i => h k i = true) ∩ Rf h).card ∧ (Rf h).card ≤ rmax
+        then (1 : ℝ) else 0) ≤ ∑ T ∈ powersetCard θ (A ×ˢ univ), F T h * G T h := by
+    intro h
+    split_ifs with hc
+    · rw [← hcard] at hc
+      obtain ⟨T, hT, hTc⟩ := exists_subset_card_eq hc.1
+      have hmem : T ∈ powersetCard θ (A ×ˢ univ) := by
+        refine mem_powersetCard.mpr ⟨fun t ht => ?_, hTc⟩
+        have := (mem_filter.mp (hT ht)).1
+        exact mem_product.mpr ⟨(mem_product.mp this).1, mem_univ _⟩
+      have hF : F T h = 1 := by
+        simp only [F]; rw [if_pos]; intro t ht; exact (mem_filter.mp (hT ht)).2
+      have hG : G T h = 1 := by
+        simp only [G]; rw [if_pos]; exact ⟨fun t ht => (mem_filter.mp (hT ht)).1, hc.2⟩
+      have := single_le_sum (f := fun T => F T h * G T h)
+        (fun T _ => by simp only [F, G]; split_ifs <;> norm_num) hmem
+      simpa [hF, hG] using this
+    · exact sum_nonneg fun T _ => by simp only [F, G]; split_ifs <;> norm_num
+  have hfac : ∀ T ∈ powersetCard θ (A ×ˢ univ),
+      ∑ h : κ → δ → Bool, Wt q h * (F T h * G T h)
+        = q ^ θ * ∑ h : κ → δ → Bool, Wt q h * G T h := by
+    intro T hT
+    have hTs : T ⊆ A ×ˢ univ := (mem_powersetCard.mp hT).1
+    have hTc : T.card = θ := (mem_powersetCard.mp hT).2
+    have := GW_indep (wt q) (wt_sum q) A (F T) (G T)
+      (fun h h' e => by
+        simp only [F]; congr 1; apply propext
+        constructor
+        · intro H t ht; rw [← e t.1 (mem_product.mp (hTs ht)).1]; exact H t ht
+        · intro H t ht; rw [e t.1 (mem_product.mp (hTs ht)).1]; exact H t ht)
+      (fun h h' e => by simp only [G]; rw [hR h h' e])
+    simp only [Wt] at this ⊢
+    rw [this]; congr 1
+    have hc := Wt_contain q T
+    rw [hTc] at hc; rw [← hc]; rfl
+  have hcount : ∀ h : κ → δ → Bool,
+      ∑ T ∈ powersetCard θ (A ×ˢ univ), G T h ≤ ((A.card * rmax).choose θ : ℝ) := by
+    intro h
+    by_cases hr : (Rf h).card ≤ rmax
+    · simp only [G, hr, and_true]
+      rw [sum_boole]
+      have : (powersetCard θ (A ×ˢ univ)).filter (fun T => T ⊆ A ×ˢ Rf h)
+          = powersetCard θ (A ×ˢ Rf h) := by
+        ext T; simp only [mem_filter, mem_powersetCard]
+        constructor
+        · rintro ⟨⟨-, hc⟩, hs⟩; exact ⟨hs, hc⟩
+        · rintro ⟨hs, hc⟩
+          exact ⟨⟨hs.trans (product_subset_product le_rfl (subset_univ _)), hc⟩, hs⟩
+      rw [this, card_powersetCard, card_product]
+      exact_mod_cast Nat.choose_le_choose θ (Nat.mul_le_mul_left _ hr)
+    · simp only [G, hr, and_false, if_false, sum_const_zero]; positivity
+  calc _ ≤ ∑ h : κ → δ → Bool, Wt q h * ∑ T ∈ powersetCard θ (A ×ˢ univ), F T h * G T h :=
+        sum_le_sum fun h _ => mul_le_mul_of_nonneg_left (hpt h) (hWt h)
+    _ = ∑ T ∈ powersetCard θ (A ×ˢ univ), ∑ h : κ → δ → Bool, Wt q h * (F T h * G T h) := by
+        simp_rw [mul_sum]; rw [sum_comm]
+    _ = ∑ T ∈ powersetCard θ (A ×ˢ univ), q ^ θ * ∑ h : κ → δ → Bool, Wt q h * G T h :=
+        sum_congr rfl hfac
+    _ = q ^ θ * ∑ h : κ → δ → Bool, Wt q h * ∑ T ∈ powersetCard θ (A ×ˢ univ), G T h := by
+        rw [← mul_sum]; congr 1; simp_rw [mul_sum]; rw [sum_comm]
+    _ ≤ q ^ θ * ∑ h : κ → δ → Bool, Wt q h * ((A.card * rmax).choose θ : ℝ) := by
+        refine mul_le_mul_of_nonneg_left ?_ (pow_nonneg h0 θ)
+        exact sum_le_sum fun h _ => mul_le_mul_of_nonneg_left (hcount h) (hWt h)
+    _ = _ := by rw [← sum_mul, Wt_sum, one_mul, mul_comm]
+
+end Unions
 end SuperGap
