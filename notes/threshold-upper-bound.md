@@ -209,3 +209,53 @@ With no spurious positions the output is exactly w·1_U, so every decoding failu
 is a wrong pattern reaching half its ones through its share of U (the events E1 and E3 rule
 out). The spurious positions in the s = 14 rows appear because n = 2400 is below the theorem's
 requirement on n.
+
+## ±1 output codes
+
+Setting. Each output entry is 0, +1 or −1 with probabilities 1 − p, p/2, p/2, independently. In
+Lean a ±1 column is a pair (x, g) of 0/1 columns: x marks the nonzero entries (Bernoulli p), g
+the signs (Bernoulli 1/2). Readout: column j is read as active iff 2⟨c′ⱼ, y⟩ ≥ (number of
+nonzero entries of c′ⱼ), the same normalized threshold as before (Lean: `thrS`).
+
+**Lower bound (Lean: `thresholdA_gen`, `thresholdA_gen_bits`, `thresholdA_signed`).** Theorem A
+holds for any law of the output columns and any capture rule. So for ±1 codes too, success
+probability at least 1/2 forces m·log₂ m ≤ B + 1.
+
+**Upper bound (Lean: `decodeS_correct`, `meet_code_law`, `thresholdCS_main`).**
+- Same network. Feature k chooses the first s entries equal to +1 of its target column, in its
+  cyclic order. The network's outputs are nonnegative (every layer ends in a ReLU), so it can
+  only use +1 entries.
+- New point. Other active features may light positions where the target has −1, lowering its
+  overlap. The event E3 is therefore taken over every column j and the positions chosen by
+  active features k with π(k) ≠ j. This bounds both the overlap of a wrong pattern and the loss
+  on a target by r₀.
+- Correctness then needs u ≤ 2(s − r₀)w and 2r₀w < ℓ.
+- The entries equal to +1 form a Bernoulli(p/2) code (`meet_code_law`), so loads and the count
+  of +1 entries are handled as before.
+- `thresholdCS_main` bounds the failure probability of the actual network by six terms: the E1,
+  E1′, E2, E3, E4 terms, plus m·P(Bin(n, p/2) < s), which covers a target with fewer than s
+  entries equal to +1.
+
+**Asymptotic form and the right range.**
+- Take s with s − r₀ ≥ 2βr₀/ε.
+- The new term is at most m·exp(−(L/2)(1 − λ))·λ^{−(s−1)} for any 0 < λ ≤ 1 (`lower_tail`,
+  `moment_le_exp`). It tends to 0 when L ≥ a ln m with a > 2: pick λ with a(1 − λ)/2 > 1.
+- The other terms behave as in the 0/1 case.
+- So for ±1 codes, width Θ(√(m log m)) suffices for every L ≥ a ln m with a > 2. With the lower
+  bound, this is tight.
+
+**Why a > 2 here.** A network in this model outputs y ≥ 0. A column with no +1 entry has
+⟨c′ⱼ, y⟩ ≤ 0, so it can never be read (it would need at least one nonzero entry and
+2⟨c′ⱼ, y⟩ ≥ that number). If L ≤ (2 − η) ln m, some column has no +1 entry with probability
+tending to 1, by the same computation as the zero-pattern argument with p/2 in place of p. So
+then no network of any size solves the problem.
+
+The window L = (2 + o(1)) ln m is not covered. A model whose last layer may output negative
+values could use the −1 entries too; that variant is not treated here.
+
+**Answer to "do random ±1 codes reach the lower bound?"**
+- Under threshold readout: yes, for L ≥ a ln m with a > 2 (Lean, up to the elementary limit).
+  But plain 0/1 codes already do, for a > 1. The signs are not what closes the gap; the
+  readout is.
+- Under exact writing: no. `corollary4_signed` gives width at least γ√m·log₂ m for ±1 codes
+  too.

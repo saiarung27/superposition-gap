@@ -1,4 +1,4 @@
-import SuperGap.ThresholdCNet
+import SuperGap.SignedThresholdMain
 #print axioms SuperGap.thresholdA
 #print axioms SuperGap.thresholdA_bits
 #print axioms SuperGap.tripleB_abstract
@@ -12,3 +12,9 @@ import SuperGap.ThresholdCNet
 #print axioms SuperGap.thresholdC_main
 #print axioms SuperGap.netC_yout
 #print axioms SuperGap.netC_mem_nets
+#print axioms SuperGap.thresholdA_gen
+#print axioms SuperGap.thresholdA_gen_bits
+#print axioms SuperGap.thresholdA_signed
+#print axioms SuperGap.decodeS_correct
+#print axioms SuperGap.meet_code_law
+#print axioms SuperGap.thresholdCS_main
