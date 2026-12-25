@@ -2,9 +2,12 @@
 
 Status:
 - The proof below is complete on paper.
-- Lean (`ThresholdC.lean`, `ThresholdProb.lean`, `ThresholdCLoad.lean`, `ThresholdCMain.lean`)
-  proves `thresholdC_main`: for Bernoulli input and output codes, the probability that the actual
-  ReLU network decodes some active set wrongly is at most the sum of the five error terms below.
+- Lean (`ThresholdC.lean`, `ThresholdProb.lean`, `ThresholdCLoad.lean`, `ThresholdCMain.lean`,
+  `ThresholdCNet.lean`) proves `thresholdC_main`: for Bernoulli input and output codes, the
+  probability that the actual ReLU network decodes some active set wrongly is at most the sum of
+  the five error terms below.
+- It also proves that this network is a `Net` of the same model as Theorem A, with
+  O(n² + n log M) bits.
 - The kernel replay (leanchecker) accepts it; it uses only propext, Classical.choice and
   Quot.sound; there is no sorry.
 - What remains on paper is elementary arithmetic, listed in "What is checked where".
@@ -57,8 +60,9 @@ Constants: v ≥ 1; 0 < ε < 1 < β; r₀ = 2v + 2; an integer s ≥ 2βr₀/ε;
 As a network: input layer of width n; a hidden layer of 2n ReLUs (two copies of W, biases
 −(θ−1) and −θ); an output layer combining each pair with weights ±w. All weights are integers;
 the n² entries of W are 0 or 1; only O(n) weights are larger (θ and w, each O(log m)). In the
-bit-cost model of the Lean files (cost 1 for a zero weight, 3 + 2·log₂|a| otherwise) the
-network costs O(n²) bits.
+bit-cost model of the Lean files (cost 1 for a zero weight, 3 + 2·log₂|a| otherwise) the network
+costs at most 12n(2n+1) + 8n·log₂ M bits, where M ≥ θ, |1 − θ|, w (Lean: `netC_mem_nets`).
+That is O(n²) bits.
 
 ## Theorem C
 
@@ -169,7 +173,8 @@ and average over the output code.
 | E2 for every position and active set | Lean: `E2_bound`, inside `thresholdC_main` |
 | E4 for the cyclic rule | Lean: `firstS` lemmas, `sum_offsets_le`, `load_tail` |
 | Total failure probability ≤ the five terms | Lean: `thresholdC_main` |
-| Turning the tail sums into powers of m; the limit; existence of w; offsets with at most ⌈m/n⌉ features each; necessity of a > 1; the bit count O(n²) | Paper only (elementary, above) |
+| The network is a `Net` (the model of Theorem A) of depth 2 and width 2n, computing exactly this map, with at most 12n(2n+1) + 8n·log₂ M bits | Lean: `netC_yout`, `netC_mem_nets` |
+| Turning the tail sums into powers of m; the limit; existence of w; offsets with at most ⌈m/n⌉ features each; necessity of a > 1 | Paper only (elementary, above) |
 
 ## What this does and does not show
 
