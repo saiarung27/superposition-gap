@@ -259,3 +259,19 @@ values could use the −1 entries too; that variant is not treated here.
   readout is.
 - Under exact writing: no. `corollary4_signed` gives width at least γ√m·log₂ m for ±1 codes
   too.
+
+## Numerical check of the final construction
+
+Cyclic rule, Bernoulli input code, hidden threshold θ = ⌈K₀/2⌉, as in the theorem; m = 4096.
+
+| Output code | n | K₀ | s | L | Memory fill | Single features failing | Pairs failing |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 0/1 | 2400 | 20 | 8 | 60 | 10.8% | 88 of 4096 | 1900 of 2000 |
+| 0/1 | 6000 | 40 | 8 | 80 | 3.6% | 2 of 4096 | 13 of 2000 |
+| ±1 | 6000 | 40 | 10 | 120 | 4.4% | 1 of 4096 | 3 of 2000 |
+
+At n = 2400 the memory is too full for a threshold of half the expected input size: with two
+active features, many spurious positions fire. The theorem's condition n² ≥ 32e·v·s·m·K₀ exists
+to keep the memory sparse. With a sparser memory (n = 6000) almost everything decodes, for 0/1
+and for ±1 codes. These sizes are still far below the theorem's constants, so the few
+remaining failures are expected and say nothing against it.
