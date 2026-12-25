@@ -1,7 +1,13 @@
 # Theorem C: width √(m log m) suffices under threshold readout
 
-Status: proved on paper below; the deterministic core is in Lean (`ThresholdC.lean`); the
-probability estimates are on paper only. Checked numerically (see the last section).
+Status:
+- The proof below is complete on paper.
+- Lean (`ThresholdC.lean`, `ThresholdProb.lean`, `ThresholdCLoad.lean`, `ThresholdCMain.lean`)
+  proves `thresholdC_main`: for Bernoulli input and output codes, the probability that the actual
+  ReLU network decodes some active set wrongly is at most the sum of the five error terms below.
+- The kernel replay (leanchecker) accepts it; it uses only propext, Classical.choice and
+  Quot.sound; there is no sorry.
+- What remains on paper is elementary arithmetic, listed in "What is checked where".
 
 ## Plain summary
 
@@ -17,131 +23,173 @@ which matches Theorem A up to a constant factor.
 
 ## Terms
 
-- Willshaw associative memory: a 0/1 matrix W built by setting W[j][i] = 1 whenever some stored
-  pair has input position i and output position j; an output unit fires when every active input
-  position connects to it.
+- Willshaw associative memory: a 0/1 matrix W with W[j][i] = 1 whenever some stored pair has
+  input position i and output position j; an output unit fires when enough active input
+  positions connect to it.
 - Active set A: the set of input features that are on (at most v of them).
 - Share: the number of lit output positions that fall inside a given pattern.
+- Load of position j: how many features chose j among their s positions.
 
 ## Setting
 
-- m features, network width parameter n (input dimension n, one hidden layer of 2n ReLUs,
-  output dimension n). π is a fixed permutation of the features.
+- m features, n positions (n ≤ m), π a fixed permutation of the features.
 - Output code: c′₁, …, c′ₘ ∈ {0,1}ⁿ with independent Bernoulli(p) entries, L = pn.
-- Input code (our choice): h₁, …, hₘ independent, each a uniformly random K-element subset of
-  [n], independent of the output code. The input for active set A is x = Σ_{k∈A} 1_{h_k}.
-- Readout: feature j is read as active iff 2⟨c′ⱼ, y⟩ ≥ |c′ⱼ| (Adler–Shavit's decoder, `thr`).
+- Input code: h₁, …, hₘ ∈ {0,1}ⁿ with independent Bernoulli(q) entries, K₀ = qn, independent of
+  the output code. This is Adler and Shavit's kind of input code. The input for active set A is
+  x = Σ_{k∈A} h_k.
+- Readout: feature j is read as active iff 2⟨c′ⱼ, y⟩ ≥ |c′ⱼ| (Adler–Shavit's decoder).
 - Correctness for A: the features read as active are exactly π(A).
 
 ## Construction
 
-Fix v ≥ 1 and put r₀ = 2v + 2 and s = 2r₀ + 2 = 4v + 6.
+Constants: v ≥ 1; 0 < ε < 1 < β; r₀ = 2v + 2; an integer s ≥ 2βr₀/ε; ℓ = ⌈εL⌉; u = ⌊βL⌋;
+θ = ⌈K₀/2⌉; F = ⌈m/n⌉.
 
-1. For each k, let U_k be a uniformly random s-subset of supp(c′_{π(k)}) (of [n] if that
-   support has fewer than s positions), with fresh randomness for each k.
-2. W ∈ {0,1}^{n×n}: W[j][i] = 1 iff some k has j ∈ U_k and i ∈ h_k.
-3. a = W x; z_j = ReLU(a_j − K + 1) − ReLU(a_j − K). Since a_j is an integer, z_j = 1 if
-   a_j ≥ K and z_j = 0 otherwise.
-4. y = w·z, with w a positive integer chosen below.
+1. Chosen positions (deterministic). Identify positions with ℤ_n. Give feature number i the
+   offset i mod n, so each offset is used by at most F features. U_k is the first s positions of
+   supp(c′_{π(k)}) in the cyclic order o_k, o_k + 1, …, o_k + n − 1 (all of the support if it has
+   fewer than s positions). In Lean: `firstS`.
+2. W ∈ {0,1}^{n×n}: W[j][i] = 1 iff some feature k has j ∈ U_k and h_k(i) = 1. In Lean: `Wm`,
+   `row`.
+3. a = W x; z_j = ReLU(a_j − θ + 1) − ReLU(a_j − θ), which is 1 if a_j ≥ θ and 0 otherwise.
+4. y = w·z, with w a positive integer such that u ≤ 2sw and 2r₀w < ℓ. In Lean: `yout`.
 
-Weights: W is 0/1; the hidden biases are K − 1 and K; the output weights are ±w. So the
-description length is O(n²) bits.
+As a network: input layer of width n; a hidden layer of 2n ReLUs (two copies of W, biases
+−(θ−1) and −θ); an output layer combining each pair with weights ±w. All weights are integers;
+the n² entries of W are 0 or 1; only O(n) weights are larger (θ and w, each O(log m)). In the
+bit-cost model of the Lean files (cost 1 for a zero weight, 3 + 2·log₂|a| otherwise) the
+network costs O(n²) bits.
 
 ## Theorem C
 
-Let δ = 1/3, K = ⌈(v+3) log₂ m⌉, and suppose
+Let 𝒜 be the family of active sets with 1 ≤ |A| ≤ v (|𝒜| ≤ 2m^v for m ≥ 2). If u ≤ 2sw,
+2r₀w < ℓ, w > 0, ℓ > 0 and s ≤ ℓ, then the probability that the network decodes some A ∈ 𝒜
+wrongly is at most
 
-- (D1) L ≥ 54 ln m and L ≥ 3(v+1)(4v+6) (that is, L ≥ (3/2)·r₀·s),
-- (D2) n² ≥ 4e·v·s·m·K.
+```
+m·[P(Bin(n,p) < ℓ) + P(Bin(n,p) > u)]                (E1, output sizes)
++ m·[P(Bin(n,q) < θ) + P(Bin(n,q) > 2K₀)]            (E1′, input sizes)
++ n·e^{Fs}/2^{2Fs}                                     (E4, loads)
++ |𝒜|·m·C(vs, r₀+1)·p^{r₀+1}                          (E3, shares)
++ |𝒜|·n·C(v·2Fs·2K₀, θ)·q^θ                            (E2, false positives)
+```
 
-Then there is an integer w ≥ 1 such that, with probability at least
+This is `thresholdC_main` in Lean, with t = 2Fs and h_max = 2K₀.
 
-1 − 2/m − 2m^{v+1}·C(vs, r₀+1)·(L/n)^{r₀+1} − n·exp(−sm/(3n)) − 2n·m^{−3}
+**Asymptotic form.** Fix v and a > 1. Pick ε and β with a(1 − ε + ε ln ε) > 1 and
+a(β ln β − β + 1) > 1 (possible because 1 − ε + ε ln ε → 1 as ε → 0 and β ln β − β + 1 → ∞),
+then s = ⌈2βr₀/ε⌉. Let a·ln m ≤ L ≤ (ln m)², K₀ = ⌈2(v+3) log₂ m⌉ and
+n = ⌈√(32e·v·s·m·K₀)⌉. Then the bound tends to 0 as m → ∞. So a network with 2n = Θ(√(m log m))
+hidden neurons and O(m log m) bits computes Neural Permutation with threshold readout, for
+Bernoulli input and output codes, for every input with at most v active features. With
+Theorem A this is tight up to a constant factor.
 
-over the codes and the choice of the U_k, the network is correct for every active set A with
-|A| ≤ v.
+**Why a > 1 is the right range.** If L ≤ (1 − η) ln m for a fixed η > 0, then with probability
+tending to 1 some output pattern is all zeros. No readout ever reads a zero pattern (the
+threshold rule needs at least one 1), so no network of any size solves the problem.
 
-With n = ⌈√(4e·v·s·m·K)⌉ and L = Θ(log m) (L ≥ 54 ln m), every error term tends to 0 as
-m → ∞. So width 2n = Θ(√(m log m)) suffices, with O(n²) = O(m log m) bits. With Theorem A
-(at least m log₂ m − 1 bits, so width Ω(√(m log m)) when weights take O(1) bits each), this is
-tight up to a constant factor that depends on v.
+Proof: P(no zero pattern) = (1 − (1−p)ⁿ)^m ≤ exp(−m(1−p)ⁿ). For p ≤ 1/2, ln(1−p) ≥ −p − p², so
+(1−p)ⁿ ≥ exp(−L(1+p)) ≥ m^{−(1−η)(1+p)}. Since p = L/n → 0, eventually (1−η)(1+p) ≤ 1 − η/2,
+so m(1−p)ⁿ ≥ m^{η/2} → ∞.
+
+The only density not covered is L = (1 + o(1)) ln m.
 
 ## Proof
 
-Three events.
+Events:
 
-- E1 (sizes): every |c′ⱼ| lies in [(1−δ)L, (1+δ)L] = [2L/3, 4L/3].
-- E2 (no false positives): for every A with |A| ≤ v and every output position j outside
-  ∪_{k∈A} U_k, a_j < K.
-- E3 (small shares): for every A with |A| ≤ v and every j ∉ π(A),
-  |c′ⱼ ∩ ∪_{k∈A} U_k| ≤ r₀.
+- E1: every |c′ⱼ| lies in [ℓ, u].
+- E1′: every |h_k| lies in [θ, 2K₀].
+- E4: every load is below 2Fs.
+- E3: for every A ∈ 𝒜 and every j ∉ π(A), |c′ⱼ ∩ ∪_{k∈A} U_k| ≤ r₀.
+- E2: for every A ∈ 𝒜 and every position j outside ∪_{k∈A} U_k, it is not the case that both
+  a_j ≥ θ and |row j| ≤ 2Fs·2K₀.
 
-**Step 1: choice of w.** We need s·w ≥ (1+δ)L/2 = 2L/3 and r₀·w < (1−δ)L/2 = L/3, that is
-w ∈ [2L/(3s), L/(3r₀)). Its length is (L/3)(1/r₀ − 2/s) = (L/3)·(s − 2r₀)/(r₀ s)
-= 2L/(3 r₀ s) ≥ 1 by (D1). A half-open interval of length at least 1 contains an integer, and
-that integer is at least 2L/(3s) > 0.
+**Step 1: the events give correctness** (Lean: `decode_correct`, used inside
+`thresholdC_main`). Fix A.
+- If j ∈ U_k for some k ∈ A, row j of W contains supp(h_k), so a_j ≥ |h_k| ≥ θ and z_j = 1.
+- If j is in no such U_k: on E1′ ∩ E4, |row j| ≤ (load of j)·2K₀ < 2Fs·2K₀, so E2 forces
+  a_j < θ and z_j = 0.
+- Hence y = w·1_U with U = ∪_{k∈A} U_k.
+- For k ∈ A: |c′_{π(k)}| ≥ ℓ ≥ s, so U_k has s positions, all inside c′_{π(k)}. Then
+  2⟨c′_{π(k)}, y⟩ ≥ 2ws ≥ u ≥ |c′_{π(k)}|.
+- For j ∉ π(A): 2⟨c′ⱼ, y⟩ = 2w·|c′ⱼ ∩ U| ≤ 2w·r₀ < ℓ ≤ |c′ⱼ|.
 
-**Step 2: E1, E2, E3 together give correctness.** Fix A with |A| ≤ v.
+**Step 2: E1 and E1′** (Lean: `E1_union`). A union bound over the patterns, and over the input
+sets.
 
-- Lit positions. If j ∈ U_k for some k ∈ A, then W[j][i] = 1 for every i ∈ h_k, so
-  a_j ≥ |h_k| = K and z_j = 1. If j is outside every U_k (k ∈ A), then a_j < K by E2, so
-  z_j = 0. Hence y = w·1_U with U = ∪_{k∈A} U_k.
-- Right features are read. For k ∈ A: by E1, |c′_{π(k)}| ≥ 2L/3 ≥ s (by D1), so
-  U_k ⊆ supp(c′_{π(k)}). Then ⟨c′_{π(k)}, y⟩ ≥ w·s ≥ 2L/3 ≥ |c′_{π(k)}|/2 by E1.
-- No other feature is read. For j ∉ π(A): ⟨c′ⱼ, y⟩ = w·|c′ⱼ ∩ U| ≤ w·r₀ < L/3 ≤ |c′ⱼ|/2 by
-  E3 and E1.
+**Step 3: E4** (Lean: `sum_offsets_le`, `load_tail`).
+- U_k depends only on c′_{π(k)}, so the events j ∈ U_k are independent over k.
+- Shifting positions by o maps the rule with offset 0 on the shifted column to the rule with
+  offset o, and the shifted column has the same law. So, summed over all n offsets, position j
+  is chosen with total probability E|U(0, x)| ≤ s.
+- Each offset is used by at most F features, so E[load of j] ≤ Fs.
+- E[2^{load}] = ∏_k (1 + P(j ∈ U_k)) ≤ e^{Fs}, so P(load ≥ 2Fs) ≤ e^{Fs}/2^{2Fs}. Union over
+  the n positions.
 
-**Step 3: P(not E1) ≤ 2/m.** |c′ⱼ| is Binomial(n, p) with mean L. By the Chernoff bound,
-P(||c′ⱼ| − L| ≥ δL) ≤ 2exp(−δ²L/3) = 2exp(−L/27) ≤ 2m⁻² by (D1). A union over the m
-columns gives 2/m.
+**Step 4: E3** (Lean: `share_bound`, `E3_union`). Fix A and j ∉ π(A). The set ∪_{k∈A} U_k
+depends only on columns other than c′ⱼ and has at most vs positions. Each (r₀+1)-subset of it
+lies inside c′ⱼ with probability p^{r₀+1}, independently of that set (Lean: `GW_indep`,
+`Wt_contain`). Union over A and j.
 
-**Step 4: P(not E3) ≤ 2m^{v+1}·C(vs, r₀+1)·p^{r₀+1}.** Fix A and j ∉ π(A). The set
-U = ∪_{k∈A} U_k depends only on the columns c′_{π(k)} (k ∈ A) and on fresh randomness, so it
-is independent of c′ⱼ, and |U| ≤ vs. A share of at least r₀ + 1 means some (r₀+1)-subset of
-U lies inside c′ⱼ. There are at most C(vs, r₀+1) such subsets, each inside c′ⱼ with
-probability p^{r₀+1}. There are at most 2m^v choices of A (m ≥ 2) and m choices of j.
+**Step 5: E2** (Lean: `E2_bound`). Fix the output code (which fixes every U_k), A, and a
+position j outside ∪_{k∈A} U_k. Row j depends only on input sets of features outside A, and
+a_j = Σ_{k∈A} |supp(h_k) ∩ row j|. If a_j ≥ θ, some θ of the pairs (k, i) with k ∈ A and
+i ∈ row j have h_k(i) = 1. Each fixed θ-set of pairs is all ones with probability q^θ,
+independently of the row, and there are at most C(v·|row j|, θ) of them. Union over A and j,
+and average over the output code.
 
-**Step 5: the load on each output position.** Let N_j be the number of k with j ∈ U_k. By the
-symmetry of positions, P(j ∈ U_k) = s/n, and these events are independent over k. So N_j is
-Binomial(m, s/n) with mean μ = sm/n, and by the Chernoff bound P(N_j > 2μ) ≤ exp(−μ/3).
-A union over the n positions gives at most n·exp(−sm/(3n)).
+**Step 6.** Failure lies in the union of the complements, so the sum bounds it. ∎
 
-**Step 6: P(not E2 and all N_j ≤ 2μ) ≤ 2n·m⁻³.** Fix A and j outside ∪_{k∈A} U_k. Row j of W
-is the set R = ∪{h_{k′} : j ∈ U_{k′}}; no k′ ∈ A appears, so R depends only on input sets of
-features outside A and is independent of {h_k : k ∈ A}. Also |R| ≤ K·N_j ≤ 2smK/n, so
-ρ := |R|/n ≤ 2smK/n² ≤ 1/(2ev) by (D2).
+**Tail bounds and the limit (paper; the moment bounds are in Lean).**
+- `lower_tail` and `moment_le_exp` with λ = ε give, since ℓ − 1 < εL,
+  P(Bin(n,p) < ℓ) ≤ e^{L(ε−1)}·ε^{−εL} = exp(−L(1 − ε + ε ln ε)) ≤ m^{−a(1−ε+ε ln ε)}.
+- `upper_tail` with λ = β gives, since u + 1 > βL,
+  P(Bin(n,p) > u) ≤ exp(−L(β ln β − β + 1)) ≤ m^{−a(β ln β−β+1)}.
+- So the E1 term is at most m^{1−a(1−ε+ε ln ε)} + m^{1−a(β ln β−β+1)} → 0.
+- The same bounds with λ = 1/2 and λ = 2 make the E1′ term at most
+  m·(e^{−0.15K₀} + e^{−0.38K₀}) → 0, since K₀ ≥ 2(v+3) log₂ m.
+- E4: Fs ≥ sm/n ≍ √(m/log m), and e/4 < 1, so n·(e/4)^{Fs} → 0.
+- E3: |𝒜|·m·C(vs, r₀+1)·p^{r₀+1} ≤ 2m^{v+1}·C(vs, r₀+1)·(L/n)^{2v+3} ≍ m^{−1/2}·polylog(m) → 0.
+- E2: C(N, θ)·q^θ ≤ (eNq/θ)^θ with N = 4vFsK₀ and q = K₀/n. Using θ ≥ K₀/2 and F ≤ 2m/n:
+  eNq/θ ≤ 8e·v·F·s·K₀/n ≤ 16e·v·s·m·K₀/n² ≤ 1/2. So the term is at most
+  2m^v·n·2^{−θ} ≤ 2n·m^{−3} → 0.
+- An integer w exists: u/(2s) ≤ βL/(2s) and ℓ/(2r₀) ≥ εL/(2r₀). The interval between these has
+  length at least εL/(4r₀) ≥ 1 once L ≥ 4r₀/ε, and s ≤ εL ≤ ℓ once L ≥ s/ε. Both hold for
+  large m.
 
-Now a_j = Σ_{k∈A} |h_k ∩ R|. Write each h_k as a uniformly random ordered K-tuple of distinct
-positions; that gives |A|·K ≤ vK slots. If a_j ≥ K, then some K slots all land in R. For a
-fixed set of K slots, split among the features as K_k slots for feature k, the chance that
-all land in R is ∏_k (|R|)_{K_k}/(n)_{K_k} ≤ ρ^K. There are at most C(vK, K) ≤ (ev)^K slot
-sets, so P(a_j ≥ K) ≤ (evρ)^K ≤ 2^{−K} ≤ m^{−(v+3)}. A union over at most 2m^v sets A and n
-positions j gives 2n·m⁻³.
+## What is checked where
 
-**Step 7.** P(failure) ≤ P(not E1) + P(not E3) + P(some N_j > 2μ) + P(not E2, all N_j ≤ 2μ),
-which is the bound in the theorem. ∎
-
-**Limit.** With n² ≍ m log m and L ≍ log m: (L/n)^{r₀+1}·m^{v+1} ≍ m^{v+1−(2v+3)/2}·polylog(m)
-= m^{−1/2}·polylog(m) → 0. Also sm/(3n) ≍ √(m/log m), so n·exp(−sm/(3n)) → 0, and
-2/m + 2n·m⁻³ → 0.
+| Part | Where |
+| --- | --- |
+| Network, events → exact decoding | Lean: `decode_correct` |
+| Moment (Chernoff) tail bounds | Lean: `lower_tail`, `upper_tail`, `moment_le_exp` |
+| E1 and E1′ union bounds | Lean: `E1_union` |
+| E3 with the union over active sets | Lean: `share_bound`, `E3_union` |
+| E2 for every position and active set | Lean: `E2_bound`, inside `thresholdC_main` |
+| E4 for the cyclic rule | Lean: `firstS` lemmas, `sum_offsets_le`, `load_tail` |
+| Total failure probability ≤ the five terms | Lean: `thresholdC_main` |
+| Turning the tail sums into powers of m; the limit; existence of w; offsets with at most ⌈m/n⌉ features each; necessity of a > 1; the bit count O(n²) | Paper only (elementary, above) |
 
 ## What this does and does not show
 
-- It shows that under threshold readout, the √(log m) gap between Adler–Shavit's bounds closes:
-  Θ(√(m log m)) neurons, Θ(m log m) bits. The extra factor comes only from exact writing
-  (Theorem 3(c) and Corollary 4 of the paper).
-- The input code here is a random constant-weight code chosen by us. Adler and Shavit use a
-  Bernoulli input code; that case is not proved here.
-- The output y is not in the code's own format (it lights s positions, not all of c′_{π(k)}), so
-  this network cannot be chained as it stands with the same input format. Chaining is not
-  addressed.
-- The constants are large (for v = 1: s = 10, about 435·m·log₂ m weights, L ≥ 54 ln m), and the
-  error bound becomes small only for very large m. The numerical check below uses smaller,
-  practical constants and tests the mechanism, not the constants of the theorem.
+- It closes the √(log m) gap between Adler and Shavit's bounds under threshold readout, for
+  their kind of input and output codes and any fixed sparsity v. The extra factor comes only
+  from exact writing (Theorem 3(c) and Corollary 4 of the paper).
+- It covers every density L ≥ a ln m with a > 1. Below (1 − η) ln m the problem cannot be solved
+  at all. The window L = (1 + o(1)) ln m is not covered.
+- Chaining. The output lights s positions of the next code, not the whole pattern. A following
+  layer would need its input in some code it can use. Feeding these s-position outputs into a
+  second associative memory directly needs about log m/log log m positions per feature to keep
+  false positives rare (a heuristic count, not proved here). So stacking such layers in a
+  compact format is not covered and may cost a factor between 1 and √(log m/log log m).
+- The constants are large and the error bound is small only for large m. The numerical check
+  below uses practical constants and tests the mechanism, not the theorem's constants.
 
 ## Numerical check (mechanism only, practical constants)
 
-Same construction, m = 4096, n = 2400, K = 16 (the theorem's constants are far larger).
+This used the earlier random choice of the s positions (not the cyclic rule) and a
+constant-weight input code with K = 16; m = 4096, n = 2400.
 
 | Active features | s | L | Positions missing | Spurious positions | Decoding failures |
 | --- | --- | --- | --- | --- | --- |
@@ -152,9 +200,7 @@ Same construction, m = 4096, n = 2400, K = 16 (the theorem's constants are far l
 | 2 (3000 random pairs) | 14 | 60 | 0 | 154 | 13 of 3000 |
 | 2 (3000 random pairs) | 14 | 100 | 0 | 117 | 2 of 3000 |
 
-With no spurious positions the output is exactly w·1_U. So every decoding failure in those rows
-is a wrong pattern reaching half its ones through its share of U: the kind of event that E1
-and E3 rule out, and whose bounds only take effect at large m. With two active features,
-s = 8 is below the theorem's s = 4v + 6 = 14; at s = 14 failures drop from 857 to 13 of 3000 (L = 60) and 2 of 3000 (L = 100).
-The spurious positions in the s = 14 rows (154 and 117) appear because n = 2400 is below the theorem's requirement
-n² ≥ 4e·v·s·m·K (about n ≥ 4600 here).
+With no spurious positions the output is exactly w·1_U, so every decoding failure in those rows
+is a wrong pattern reaching half its ones through its share of U (the events E1 and E3 rule
+out). The spurious positions in the s = 14 rows appear because n = 2400 is below the theorem's
+requirement on n.
