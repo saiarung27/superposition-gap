@@ -279,7 +279,7 @@ lemma est_false {x N a q : ℝ} (v K Fo G : ℕ) (hx : 0 ≤ x) (hK0 : 0 < K)
         gcongr; nlinarith
 
 /-- Too sparse: some pattern is all zeros with probability close to 1. -/
-lemma est_sparse {x N p : ℝ} (m n : ℕ) (hm : (m : ℝ) = Real.exp x) (hx : 0 ≤ x) (hp0 : 0 ≤ p)
+lemma est_sparse {x p : ℝ} (m n : ℕ) (hm : (m : ℝ) = Real.exp x) (hx : 0 ≤ x) (hp0 : 0 ≤ p)
     (hp : p ≤ 0.04) (hL : p * n ≤ 0.9 * x) :
     (1 - (1 - p) ^ n) ^ m ≤ 1 * x ^ 0 * Real.exp (-(0.05 * x)) := by
   have hp1 : 0 < 1 - p := by linarith
