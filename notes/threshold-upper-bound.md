@@ -253,7 +253,7 @@ tending to 1, by the same computation as the zero-pattern argument with p/2 in p
 then no network of any size solves the problem. In Lean: `thresholdCS_upper_net` (any ReLU
 network succeeds with probability at most (1 − (1 − p/2)ⁿ)^m) and `sparseS_fails`.
 
-The window L = (2 + o(1)) ln m is not covered. A model whose last layer may output negative
+The window L = (2 + o(1)) ln m is settled by Theorem F (`sign-borderline.md`). A model whose last layer may output negative
 values could use the −1 entries too; that variant is not treated here.
 
 **Answer to "do random ±1 codes reach the lower bound?"**

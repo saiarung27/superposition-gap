@@ -82,6 +82,19 @@ N (`block_exists`).
 **Stacking** (`net_append`, `stacks_of_blocks`). The blocks have the same format and the same neurons
 on both sides, so they can be composed. |π(A)| = |A|, so the bound v holds after every layer. ∎
 
+## At every density (Lean: `stacking_sharp`, `stacking_upper`)
+
+Near density ln m some patterns have only a few ones. The theorem still holds, with success probability at
+least (1 − (1 − p)^d)^m − o(1), the probability that no pattern is all zeros, and nothing does better.
+The changes:
+- Feature j gets min(s, |c_j|) positions instead of s, all with weight w.
+- Positions of short patterns (fewer than L/100 ones) are reserved, as in Theorem D: long patterns choose
+  their positions elsewhere. Supports of different short patterns are disjoint.
+- A short pattern has nothing lit in it unless it is active. So the readout is right, and one lit position
+  of a short pattern already shows that it is active.
+- The keys of the table are lists of s positions with repetitions, and a repeated position is written
+  only once.
+
 ## Is the width optimal?
 
 Theorem A says that one layer under threshold readout needs at least m·log₂ m − 1 bits, whatever the
@@ -92,8 +105,8 @@ log₂(m!) − 1 = Ω(m log m) bits and width Ω(√(m log m)) at constant depth
 
 ## What this does and does not cover
 
-- Any fixed v, any a > 1, density up to (ln m)². The window at density ln m itself (Theorem D) is
-  not covered for stacks. Neither are ±1 codes.
+- Any fixed v, density up to (ln m)². `stacking` needs density above a·ln m, a > 1. `stacking_sharp`
+  (`EdgeLimit.lean`) removes this condition, see below. ±1 codes are not covered.
 - The layers are permutations. The task can be different in every layer. A product of permutations is
   again a permutation, so part 3 alone could also be met by one block. The content is in part 2: the
   output of a block is in the format, and on the neurons, that the next block reads, and the state

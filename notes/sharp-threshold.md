@@ -138,9 +138,7 @@ constants.
 ## What this does and does not cover
 
 - 0/1 output codes, any fixed v, all densities L ≤ (ln m)².
-- ±1 output codes: not covered at the boundary. A short ±1 pattern with few +1 entries would need
-  large weights on its positions, and those weights can then push a long wrong pattern over
-  threshold. Theorem C covers ±1 codes for L ≥ a ln m with a > 2.
+- ±1 output codes: see Theorem F in `sign-borderline.md`, which settles their boundary.
 - Lean: yes, the whole theorem with its limit, for 0/1 codes. `thresholdC_limit` and
   `thresholdCS_limit` in `SignedLimit.lean` do the same for Theorem C, for 0/1 and ±1 codes.
 - The constants are very large (for v = 1, s = 3201). So the statement is about the limit m → ∞,
