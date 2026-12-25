@@ -150,10 +150,11 @@ Same construction, m = 4096, n = 2400, K = 16 (the theorem's constants are far l
 | 1 (all 4096) | 8 | 160 | 0 | 0 | 10 of 4096 |
 | 2 (3000 random pairs) | 8 | 40 | 0 | 0 | 857 of 3000 |
 | 2 (3000 random pairs) | 14 | 60 | 0 | 154 | 13 of 3000 |
+| 2 (3000 random pairs) | 14 | 100 | 0 | 117 | 2 of 3000 |
 
 With no spurious positions the output is exactly w·1_U. So every decoding failure in those rows
 is a wrong pattern reaching half its ones through its share of U: the kind of event that E1
 and E3 rule out, and whose bounds only take effect at large m. With two active features,
-s = 8 is below the theorem's s = 4v + 6 = 14; at s = 14 failures drop from 857 to 13 of 3000.
-The 154 spurious positions there appear because n = 2400 is below the theorem's requirement
+s = 8 is below the theorem's s = 4v + 6 = 14; at s = 14 failures drop from 857 to 13 of 3000 (L = 60) and 2 of 3000 (L = 100).
+The spurious positions in the s = 14 rows (154 and 117) appear because n = 2400 is below the theorem's requirement
 n² ≥ 4e·v·s·m·K (about n ≥ 4600 here).
