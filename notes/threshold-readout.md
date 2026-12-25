@@ -6,7 +6,7 @@ Dec 24, 2026 · Sai Arun Gunuganti
 
 When the network’s output only has to be read correctly (threshold readout), the counting method gives a lower bound of about m·log₂ m bits, and it cannot give more than about 2m·log₂ m at the widths that matter. So it cannot recover the extra √log m factor that exact writing forces. Both directions are proved below with explicit constants. Everything here is about permutations of the features.
 
-This note covers Theorems A and B in full and Theorem C in outline. Later notes: `threshold-upper-bound.md` (Theorem C), `sharp-threshold.md` (Theorem D), `stacking.md` (Theorem E), `sign-borderline.md` (Theorem F).
+This note covers Theorems A and B in full and Theorem C in outline. Later notes: `threshold-upper-bound.md` (Theorem C), `sharp-threshold.md` (Theorem D), `stacking.md` (Theorem E), `sign-borderline.md` (Theorem F), `gates.md` (Theorem G, AND gates).
 
 **Proved here (on paper, every step written out, and in Lean):**
 
@@ -18,7 +18,7 @@ This note covers Theorems A and B in full and Theorem C in outline. Later notes:
 **Not proved:**
 
 - Theorem B says nothing about codes with fewer than 13 ones per feature on average.
-- Nothing here is about ANDs, or about writing the output code exactly.
+- Nothing in this note is about ANDs, or about writing the output code exactly.
 
 ## Glossary
 
@@ -178,7 +178,7 @@ Under threshold readout, a ReLU network of depth 2 and width Θ(√(m log m)) wi
 
 **Limits.**
 
-- Theorem C alone does not cover the window L = (1 + o(1)) ln m (Theorem D does) or chaining (Theorem E does, with another format). ANDs and densities above (ln m)² are not covered by any of the theorems.
+- Theorem C alone does not cover the window L = (1 + o(1)) ln m (Theorem D does) or chaining (Theorem E does, with another format). ANDs are the subject of Theorem G (`gates.md`). Densities above (ln m)² are not covered by any of the theorems.
 - The constants are large, so the error bound is small only for large m.
 
 ## Status and open questions
@@ -196,7 +196,7 @@ Theorems A and B are proved on paper and in Lean; the Lean kernel accepts both, 
 
 **Open questions:**
 
-- Open: ANDs under threshold readout, stacking for ±1 codes, the smallest depth of a stacked step, and densities above (ln m)².
+- Open: ORs and NOTs under threshold readout, stacking for ±1 codes, the smallest depth of a stacked step, and densities above (ln m)².
 - Codes with fewer than 13 ones per feature on average are not covered by Theorem B.
 - Parked: the exact constant for the counting method, between log₂ m (proved floor) and about 4·log₂ d (proved ceiling) bits per feature, is not settled. It changes the width bound by at most a factor of √2.
 

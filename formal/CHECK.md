@@ -1,11 +1,12 @@
 # Record of the check
 
-Date: 25 December 2026. Lean sources as in commit e77aa6f. Fresh clone, Lean 4.38.0-rc2, Mathlib at tag
+Date: 25 December 2026. Lean sources as in commit e77aa6f, plus `GateBlock`, `GateLimit` and `GateAxioms` (Theorem G), which were
+added later the same day and checked in the same way. Fresh clone, Lean 4.38.0-rc2, Mathlib at tag
 v4.38.0-rc2 (3b556f815b813d7d43e156c4ffc2c07abb413ce0), as pinned in `lake-manifest.json`.
 
-1. `lake exe cache get && lake build`: "Build completed successfully (18577 jobs)."
-2. `lake env lean SuperGap/X.lean` for X = SignedAxioms, ThresholdAxioms, StackAxioms, SgnAxioms, Axioms:
-   76 `#print axioms` lines. 75 give `[propext, Classical.choice, Quot.sound]`, one gives `[propext]`.
+1. `lake exe cache get && lake build`: "Build completed successfully (18581 jobs)."
+2. `lake env lean SuperGap/X.lean` for X = SignedAxioms, ThresholdAxioms, StackAxioms, SgnAxioms, GateAxioms, Axioms:
+   79 `#print axioms` lines. 78 give `[propext, Classical.choice, Quot.sound]`, one gives `[propext]`.
    No `sorryAx`.
 3. `./replay.sh`:
 
@@ -26,6 +27,8 @@ Edge.stacking_sharp: Lean default kernel accepts the solution
 Edge.stacking_upper: Lean default kernel accepts the solution
 Sgn.sgn_sharp: Lean default kernel accepts the solution
 Sgn.sgn_upper: Lean default kernel accepts the solution
+Edge.gates_sharp: Lean default kernel accepts the solution
+Edge.gates_upper: Lean default kernel accepts the solution
 ```
 
 Earlier builds of this branch used `run.sh` with a Mathlib checkout three days newer than the pinned tag

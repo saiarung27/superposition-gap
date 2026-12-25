@@ -35,14 +35,15 @@ These files are not part of the paper on Zenodo. The proofs are written out in
 [`notes/threshold-upper-bound.md`](../notes/threshold-upper-bound.md),
 [`notes/sign-borderline.md`](../notes/sign-borderline.md),
 [`notes/sharp-threshold.md`](../notes/sharp-threshold.md) and
-[`notes/stacking.md`](../notes/stacking.md). Print their axioms with
-`lake env lean SuperGap/SignedAxioms.lean`, `lake env lean SuperGap/ThresholdAxioms.lean`, `lake env lean SuperGap/SgnAxioms.lean` and `lake env lean SuperGap/StackAxioms.lean`.
+[`notes/stacking.md`](../notes/stacking.md),
+[`notes/gates.md`](../notes/gates.md). Print their axioms with
+`lake env lean SuperGap/SignedAxioms.lean`, `lake env lean SuperGap/ThresholdAxioms.lean`, `lake env lean SuperGap/SgnAxioms.lean`, `lake env lean SuperGap/GateAxioms.lean` and `lake env lean SuperGap/StackAxioms.lean`.
 `run.sh` prints the axioms of every main result. `replay.sh` exports the main results below and checks them again
 with `leanchecker --from-export`. The output of both, with the versions used, is in [`CHECK.md`](CHECK.md).
 
-All of Theorems A to F are about permutations of the features. C to F are about threshold readout, at most `v`
+Theorems A to F are about permutations of the features, Theorem G about AND gates. C to G are about threshold readout, at most `v`
 active features with `v` fixed, independent random input and output codes, and density at most `(log m)^2`. The
-network may depend on the codes. "Large m" is astronomically large in the proofs of C to F.
+network may depend on the codes. "Large m" is astronomically large in the proofs of C to G.
 
 | Result | Lean | Covered |
 |---|---|---|
@@ -52,6 +53,7 @@ network may depend on the codes. "Large m" is astronomically large in the proofs
 | A network of width `Θ(sqrt(m log m))` decodes correctly under threshold readout (Theorem C) | `decode_correct` (`ThresholdC.lean`), `E1_union`, `E3_union`, `E2_bound` (`ThresholdProb.lean`), `load_tail` (`ThresholdCLoad.lean`), `thresholdC_main` (`ThresholdCMain.lean`), `netC_yout`, `netC_mem_nets` (`ThresholdCNet.lean`) | yes: `thresholdC_limit` (`SignedLimit.lean`) states it as a limit, for density above `a log m` with any `a > 1` and up to `(log m)^2`; `sparse_fails` (`SharpNeg.lean`) shows failure for `a < 1` and `p <= (1-a)/2` |
 | **Theorem D**: at every density up to `(log m)^2`, a network of width `O(sqrt(m log m))` with `O(m log m)` bits succeeds with probability at least `(1-(1-p)^n)^m - o(1)`, and no output, from any network, is read correctly with higher probability | `decodeD` (`SharpDecode.lean`), `Pr_*` (`SharpProb.lean`), `thresholdD_main` (`SharpMain.lean`), `netD_youtD`, `netD_mem_nets`, `zero_pattern_fails`, `Pr_no_zero` (`SharpNet.lean`), estimates (`SharpEst.lean`), `thresholdD_limit`, `thresholdD_upper` (`SharpLimit.lean`) | yes, including the limit. 0/1 codes only |
 | **Theorem E (stacking)**: any number of layers can follow each other at width `O(sqrt(m log m))`, each step a block of depth 24 with `O(m log m)` bits, and the state after every step is read correctly | `rep_read`, `rep_out` (`StackSem.lean`), `net_append`, `Rz.par` (`StackPar.lean`), `block` (`StackBlock.lean`), `stacks_of_blocks`, `stacking` (`StackLimit.lean`) | yes, including the limit. 0/1 codes; the first input is given in the compact format. `stacking_sharp`, `stacking_upper` (`EdgeLimit.lean`, with `EdgeSem.lean`, `EdgeBlock.lean`) extend it to every density up to `(log m)^2`, with success probability at least `(1-(1-p)^d)^m - o(1)`, where `d` is the code length, and at most `(1-(1-p)^d)^m` |
+| **Theorem G (stacking AND gates)**: on the format of Theorem E, every layer of AND gates of fan-in at most `r` is a block of depth 24 and width `O(sqrt(m log m))`, and any number of such layers can follow each other as long as at most `v` features are active at every stage | `gblock` (`GateBlock.lean`), `gates_sharp`, `gates_upper` (`GateLimit.lean`) | yes, including the limit, at every density up to `(log m)^2`. 0/1 codes; the first input is given in the compact format; different outputs have different input lists |
 | **Theorem F**: ±1 output codes at every density up to `(log m)^2`: a depth-2 network of width `O(sqrt(m log m))` succeeds with probability at least `(1-(1-p/2)^n)^m - o(1)`, and no ReLU network does better | `read` (`SgnDet.lean`), `Pr_typ` (`SgnProb.lean`), `solv_of_typ` (`SgnNet.lean`), `sgn_sharp`, `sgn_upper` (`SgnLimit.lean`); any network: `thresholdCS_upper_net` (`SharpNeg.lean`) | yes, including the limit. The input density `q` is chosen by the construction, `q n = 2 ceil(5(v+1) log m)` |
 | Theorem A for any column law and any capture rule; ±1 codes in particular | `thresholdA_gen`, `thresholdA_gen_bits`, `thresholdA_signed` (`SignedThreshold.lean`) | yes |
 | Theorem C for ±1 output codes | `decodeS_correct` (`SignedThreshold.lean`), `meet_code_law`, `thresholdCS_main` (`SignedThresholdMain.lean`) | yes: `thresholdCS_limit` (`SignedLimit.lean`) states it as a limit, for density above `a log m` with any `a > 2` and up to `(log m)^2`. `thresholdCS_upper_net` and `sparseS_fails` (`SharpNeg.lean`) show that density below `a log m`, `a < 2`, fails for every ReLU network if `p <= (2-a)/2` |

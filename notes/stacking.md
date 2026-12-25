@@ -122,7 +122,7 @@ log₂(m!) − 1 = Ω(m log m) bits and width Ω(√(m log m)) at constant depth
 - The layers are permutations. The task can be different in every layer. A product of permutations is
   again a permutation, so part 3 alone could also be met by one block. The content is in part 2: the
   output of a block is in the format, and on the neurons, that the next block reads, and the state
-  after each block is read correctly. Layers that compute ANDs are not covered.
+  after each block is read correctly. Layers that compute ANDs are the subject of Theorem G (`gates.md`).
 - The first layer receives its input in the compact format, which is a fixed linear encoding of
   the features. Starting from an unrelated random input code is not part of the Lean statement.
 - A block has 24 ReLU layers, not one. The question whether one or two ReLU layers per step are
