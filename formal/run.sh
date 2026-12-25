@@ -7,5 +7,5 @@ set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"; OUT="${OUT:-$HERE/.out}"; mkdir -p "$OUT/SuperGap"
 P="$(cd "$MATHLIB" && lake env printenv LEAN_PATH)"
 cd "$HERE"
-[ $# -gt 0 ] || set -- Count Gates Decode Random Lower Dict Main Circuit Build Size Hash Stage DictNet Designed And Cor Signed SignedAxioms Threshold ThresholdAxioms Final Axioms
+[ $# -gt 0 ] || set -- Count Gates Decode Random Lower Dict Main Circuit Build Size Hash Stage DictNet Designed And Cor Signed SignedAxioms Threshold ThresholdB ThresholdAxioms Final Axioms
 for f in "$@"; do LEAN_PATH="$P:$OUT" lean -o "$OUT/SuperGap/$f.olean" "SuperGap/$f.lean"; echo "$f ok"; done

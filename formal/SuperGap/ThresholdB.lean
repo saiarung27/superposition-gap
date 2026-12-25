@@ -472,4 +472,145 @@ lemma meets_triple_le {e : Fin 3 × Fin q → δ} (he : Function.Injective e)
     _ = 3 * (q - 1) := by simp
 
 end Part5
+
+section Part6
+/-! Part 6: the most likely number of ones (step 1 of the proof). -/
+
+/-- `P(|x| = t)` for a column with independent Bernoulli(`p`) entries. -/
+noncomputable def pmf (d t : ℕ) (p : ℝ) : ℝ := (d.choose t : ℝ) * (p ^ t * (1 - p) ^ (d - t))
+
+lemma pmf_sum (d : ℕ) (p : ℝ) : ∑ t ∈ range (d + 1), pmf d t p = 1 := by
+  have h := add_pow p (1 - p) d
+  rw [show p + (1 - p) = 1 by ring, one_pow] at h
+  rw [h]; refine sum_congr rfl fun t _ => ?_; unfold pmf; ring
+
+lemma pmf_pos {d t : ℕ} {p : ℝ} (h0 : 0 < p) (h1 : p < 1) (ht : t ≤ d) : 0 < pmf d t p := by
+  unfold pmf
+  have : (0 : ℝ) < d.choose t := by exact_mod_cast Nat.choose_pos ht
+  have : (0 : ℝ) < 1 - p := by linarith
+  positivity
+
+/-- `pmf (t+1) · (t+1)(1-p) = pmf t · (d-t) p`. -/
+lemma pmf_step {d t : ℕ} (p : ℝ) (ht : t + 1 ≤ d) :
+    pmf d (t + 1) p * ((t + 1) * (1 - p)) = pmf d t p * ((d - t) * p) := by
+  unfold pmf
+  have hc := Nat.choose_succ_right_eq d t
+  have hc' : ((d.choose (t + 1) : ℝ)) * (t + 1) = (d.choose t : ℝ) * ((d : ℝ) - t) := by
+    have : (((d.choose (t + 1) * (t + 1) : ℕ)) : ℝ) = ((d.choose t * (d - t) : ℕ) : ℝ) := by rw [hc]
+    push_cast [Nat.cast_sub (by omega : t ≤ d)] at this; exact this
+  have hpow : (1 - p) ^ (d - t) = (1 - p) ^ (d - (t + 1)) * (1 - p) := by
+    rw [← pow_succ]; congr 1; omega
+  rw [hpow]
+  calc (d.choose (t + 1) : ℝ) * (p ^ (t + 1) * (1 - p) ^ (d - (t + 1))) * ((t + 1) * (1 - p))
+      = ((d.choose (t + 1) : ℝ) * (t + 1)) * (p ^ t * (1 - p) ^ (d - (t + 1)) * (1 - p) * p) := by
+        ring
+    _ = (d.choose t : ℝ) * (p ^ t * ((1 - p) ^ (d - (t + 1)) * (1 - p))) * ((d - t) * p) := by
+        rw [hc']; ring
+
+/-- A most likely value `τ` of the number of ones: `P(|x| = τ) ≥ 1/(d+1)` and
+`(d+1)p - 1 ≤ τ ≤ (d+1)p`. -/
+theorem mode_exists (d : ℕ) {p : ℝ} (h0 : 0 < p) (h1 : p < 1) :
+    ∃ τ : ℕ, τ ≤ d ∧ 1 / ((d : ℝ) + 1) ≤ pmf d τ p ∧
+      ((d : ℝ) + 1) * p - 1 ≤ τ ∧ (τ : ℝ) ≤ ((d : ℝ) + 1) * p := by
+  obtain ⟨τ, hτ, hmax⟩ := exists_max_image (range (d + 1)) (fun t => pmf d t p)
+    ⟨0, mem_range.mpr (Nat.succ_pos d)⟩
+  have hτd : τ ≤ d := Nat.lt_succ_iff.mp (mem_range.mp hτ)
+  refine ⟨τ, hτd, ?_, ?_, ?_⟩
+  · have hs : (1 : ℝ) ≤ ((d : ℝ) + 1) * pmf d τ p := by
+      calc (1 : ℝ) = ∑ t ∈ range (d + 1), pmf d t p := (pmf_sum d p).symm
+        _ ≤ ∑ _t ∈ range (d + 1), pmf d τ p := sum_le_sum hmax
+        _ = ((d : ℝ) + 1) * pmf d τ p := by rw [sum_const, card_range, nsmul_eq_mul]; push_cast; ring
+    rw [div_le_iff₀ (by positivity)]; linarith
+  · rcases Nat.lt_or_ge τ d with hlt | hge
+    · have hle := hmax (τ + 1) (mem_range.mpr (by omega))
+      have hstep := pmf_step (d := d) (t := τ) p (by omega)
+      have hpos := pmf_pos h0 h1 hτd
+      have h1p : 0 ≤ ((τ : ℝ) + 1) * (1 - p) := by
+        have : (0 : ℝ) ≤ 1 - p := by linarith
+        positivity
+      have : pmf d τ p * (((d : ℝ) - τ) * p) ≤ pmf d τ p * (((τ : ℝ) + 1) * (1 - p)) := by
+        rw [← hstep]; exact mul_le_mul_of_nonneg_right hle h1p
+      have := le_of_mul_le_mul_left this hpos
+      nlinarith
+    · have : (d : ℝ) ≤ τ := by exact_mod_cast hge
+      nlinarith
+  · rcases Nat.eq_zero_or_pos τ with h | h
+    · rw [h]; push_cast; positivity
+    · obtain ⟨t, rfl⟩ : ∃ t, τ = t + 1 := ⟨τ - 1, by omega⟩
+      have hle := hmax t (mem_range.mpr (by omega))
+      have hstep := pmf_step (d := d) (t := t) p hτd
+      have hpos := pmf_pos h0 h1 (by omega : t ≤ d)
+      have h1p : 0 ≤ ((t : ℝ) + 1) * (1 - p) := by
+        have : (0 : ℝ) ≤ 1 - p := by linarith
+        positivity
+      have : pmf d t p * (((t : ℝ) + 1) * (1 - p)) ≤ pmf d t p * (((d : ℝ) - t) * p) := by
+        rw [← hstep]; exact mul_le_mul_of_nonneg_right hle h1p
+      have := le_of_mul_le_mul_left this hpos
+      push_cast; nlinarith
+
+end Part6
+
+section Part7
+variable {κ δ : Type*} [Fintype κ] [DecidableEq κ] [Fintype δ] [DecidableEq δ]
+
+/-- **Theorem B.** Let `d = |δ|` positions, `m = |κ|` features, `L = p d`, `q = ⌊d/3⌋`.
+Assume `L ≥ 13`, `q² ≥ m`, `d ≥ 30`, `d ≥ 8(L+1)²` and `d³ ≥ 8m(L+1)³`. Then there are a
+`τ ≥ 12` (a most likely number of ones) and outputs `y` with
+`muT k ≥ (1/(2(d+1))) ((τ-2)/d)³` for every feature `k`, under the threshold rule. -/
+theorem thresholdB {p : ℝ} (h0 : 0 ≤ p) (h1 : p ≤ 1)
+    (hd : 30 ≤ Fintype.card δ) (hq : Fintype.card κ ≤ (Fintype.card δ / 3) ^ 2)
+    (hL : 13 ≤ p * Fintype.card δ)
+    (hC4 : 8 * (p * Fintype.card δ + 1) ^ 2 ≤ (Fintype.card δ : ℝ))
+    (hC5 : 8 * (Fintype.card κ : ℝ) * (p * Fintype.card δ + 1) ^ 3 ≤ (Fintype.card δ : ℝ) ^ 3) :
+    ∃ τ : ℕ, 12 ≤ τ ∧ (τ : ℝ) ≤ p * Fintype.card δ + 1 ∧ ∃ y : κ → δ → ℤ, ∀ k,
+      1 / (2 * ((Fintype.card δ : ℝ) + 1)) * (((τ : ℝ) - 2) / Fintype.card δ) ^ 3
+        ≤ muT p thr y k := by
+  set d := Fintype.card δ with hdd
+  set m := Fintype.card κ with hmm
+  have D30 : (30 : ℝ) ≤ d := by exact_mod_cast hd
+  have hp0 : 0 < p := by
+    by_contra h; push_neg at h; nlinarith
+  have hp1 : p < 1 := by
+    by_contra h; push_neg at h
+    have : p = 1 := le_antisymm h1 h
+    rw [this] at hC4; nlinarith
+  obtain ⟨τ, hτd, hpm, hlo, hhi⟩ := mode_exists d hp0 hp1
+  have hτ12r : (12 : ℝ) ≤ τ := by nlinarith
+  have hτ12 : 12 ≤ τ := by exact_mod_cast hτ12r
+  have hτL : (τ : ℝ) ≤ p * d + 1 := by nlinarith
+  have hτ0 : (0 : ℝ) ≤ τ := by positivity
+  have hC4n : 8 * τ ^ 2 ≤ d := by
+    have : 8 * (τ : ℝ) ^ 2 ≤ d := by nlinarith [pow_le_pow_left₀ hτ0 hτL 2]
+    exact_mod_cast this
+  have hC5n : 8 * m * τ ^ 3 ≤ d ^ 3 := by
+    have hm0 : (0 : ℝ) ≤ m := by positivity
+    have h3 := pow_le_pow_left₀ hτ0 hτL 3
+    have : 8 * (m : ℝ) * (τ : ℝ) ^ 3 ≤ (d : ℝ) ^ 3 := by nlinarith [mul_le_mul_of_nonneg_left h3 hm0]
+    exact_mod_cast this
+  -- the triple system
+  set q := d / 3 with hqq
+  have : NeZero q := ⟨by omega⟩
+  obtain ⟨e⟩ : Nonempty (Fin 3 × Fin q ↪ δ) := Function.Embedding.nonempty_of_card_le (by
+    simp only [Fintype.card_prod, Fintype.card_fin]; omega)
+  obtain ⟨f⟩ : Nonempty (κ ↪ Fin q × Fin q) := Function.Embedding.nonempty_of_card_le (by
+    simp only [Fintype.card_prod, Fintype.card_fin]; rw [← hmm]; nlinarith)
+  set P := triple e f
+  have hP : ∀ l, (P l).card = 3 := triple_card e.injective f
+  have hint : ∀ k l, l ≠ k → (P l ∩ P k).card ≤ 1 :=
+    fun k l hlk => triple_inter e.injective f.injective k l hlk
+  have hmeet : ∀ k, meets P k ≤ d := fun k =>
+    (meets_triple_le e.injective f.injective k).trans (by omega)
+  refine ⟨τ, hτ12, hτL, yv P (((τ + 5) / 6 : ℕ) : ℤ), fun k => ?_⟩
+  have hB := tripleB_abstract P hP hint hmeet (by omega) (by omega) hC4n hC5n h0 h1 k
+  have hpmf : pmf d τ p = (d.choose τ : ℝ) * (p ^ τ * (1 - p) ^ (d - τ)) := rfl
+  rw [← hpmf] at hB
+  have hX : 0 ≤ (1 / 2 : ℝ) * (((τ : ℝ) - 2) / d) ^ 3 := by
+    have : (0 : ℝ) ≤ (τ : ℝ) - 2 := by linarith
+    positivity
+  calc 1 / (2 * ((d : ℝ) + 1)) * (((τ : ℝ) - 2) / d) ^ 3
+      = (1 / 2) * (((τ : ℝ) - 2) / d) ^ 3 * (1 / ((d : ℝ) + 1)) := by field_simp
+    _ ≤ (1 / 2) * (((τ : ℝ) - 2) / d) ^ 3 * pmf d τ p := mul_le_mul_of_nonneg_left hpm hX
+    _ ≤ muT p thr (yv P (((τ + 5) / 6 : ℕ) : ℤ)) k := hB
+
+end Part7
 end SuperGap
