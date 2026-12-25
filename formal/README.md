@@ -27,3 +27,18 @@ There is no `sorry`, and only the standard axioms
 All network statements are about `Net` and bound the size by `12 n^2` bits per layer.
 Not covered: part (iv) of the designed code and the remark that it can be read by a linear map, the
 simplification of `m^3 (2/q)^w` to the form in the paper, and all statements about other papers.
+
+## Extensions after the published version
+
+These files are not part of the paper on Zenodo. The proofs are written out in
+[`notes/threshold-readout.md`](../notes/threshold-readout.md) and
+[`notes/threshold-upper-bound.md`](../notes/threshold-upper-bound.md). Print their axioms with
+`lake env lean SuperGap/SignedAxioms.lean` and `lake env lean SuperGap/ThresholdAxioms.lean`.
+The main results below were also accepted by `leanchecker --from-export`.
+
+| Result | Lean | Covered |
+|---|---|---|
+| Theorem 3 (c) and Corollary 4 for any entry law, including ±1 (signed) codes | `lower_c_indep_g`, `lower_c_same_g`, `corollary4_signed` (`Signed.lean`) | yes |
+| Threshold readout needs `m log2 m - 1` bits (Theorem A), for any capture rule and readout map | `thresholdA`, `thresholdA_bits` (`Threshold.lean`) | yes |
+| The counting method cannot demand more than about `4 log2 d` bits per feature under threshold readout (Theorem B) | `thresholdB`, `tripleB_abstract`, `mode_exists` (`ThresholdB.lean`) | yes |
+| A network of width `Θ(sqrt(m log m))` decodes correctly under threshold readout (Theorem C) | `decode_correct` (`ThresholdC.lean`), `E1_union`, `E3_union`, `E2_bound` (`ThresholdProb.lean`), `load_tail` (`ThresholdCLoad.lean`), `thresholdC_main` (`ThresholdCMain.lean`) | the failure probability is bounded by an explicit sum of five terms; that this sum tends to 0, the choice of constants, and the necessity of density above `ln m` are on paper |
