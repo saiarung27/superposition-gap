@@ -1,7 +1,8 @@
-# Theorem E: layers can be stacked at width √(m log m)
+# Theorem E: permutation layers can be stacked at width √(m log m)
 
-Status: proved here and in Lean (`stacking` in `formal/SuperGap/StackLimit.lean`). No expert has
-reviewed it yet.
+Status: in Lean (`stacking` in `formal/SuperGap/StackLimit.lean`). The text below is a guide to the Lean
+proof: the idea of every step is here, but the exact constants (24 layers, 288n² bits, weights at most 4)
+are proved only in the Lean files. No expert has reviewed it yet.
 
 ## Plain summary
 
@@ -9,7 +10,7 @@ Theorem C writes an answer by lighting only a few positions of the right pattern
 accepts that. But the next layer expects an input it can use, and a few lit positions is not the
 full pattern. So it was open whether such layers can follow each other at the small width.
 
-They can. The next layer does not need the full pattern. It lists the lit positions, works out from
+They can, for permutations and with a compact format for the state between layers. The next layer does not need the full pattern. It lists the lit positions, works out from
 them which features are active, looks up the image of each one in a table, and lights the positions
 of the images. Input and output have the same format, so any number of layers can follow each other.
 The width stays Θ(√(m log m)), and the state after every layer is read correctly.
@@ -28,7 +29,7 @@ fixed vector per active feature.
 ## Theorem E (Lean: `stacking`)
 
 For every v ≥ 1 and a > 1 there are constants C and s such that for every η > 0 and all large m
-there is a width n ≤ C√(m log₂ m) with the following property. For every d as above and every p with
+(how large depends on v, a and η) there is a width n ≤ C√(m log₂ m) with the following property. For every d as above and every p with
 a·ln m ≤ pd ≤ (ln m)², with probability at least 1 − η over c:
 
 1. For every A with |A| ≤ v, the readout of c applied to rep(A) returns exactly A.
@@ -62,16 +63,20 @@ nonzero positions of rep(A), so lit(A) = ∪_{j∈A} U_j. If U_j ⊆ lit(A) then
 s = |U_j| ≤ Σ_{k∈A} |c_j ∩ U_k| ≤ vr < s. So the active features are exactly those with all s
 positions lit. lit(A) has at most T = vs elements. Number them in increasing order. An active
 feature j then corresponds to exactly one injective map τ from its s positions to places in
-the list, and a given τ belongs to at most one active feature.
+the list: τ(σ) is the place of the σ-th position of U_j. The order matters. The key of j is the list
+of its s positions in a fixed order, so the same places in another order give another key and are not
+counted again. A given τ belongs to at most one active feature, because two features with the same list
+would share s > r positions (`E_inj`, `hit_uniq`).
 
 **The network** (`block`), with T, s, v constant and N = Θ(√(m log m)):
 - *Layers 1–5* (`frontStage`): compute the bit [i ∈ lit(A)] as relu(y) − relu(y − 1), the rank of i
   in the list by prefix sums, the bits "i is number t", and from them the binary address of the
-  t-th lit position.
+  t-th lit position. They also compute the bit "there is a t-th lit position" (`hasPos`).
 - *Layers 6–20* (`lookupStage`): for each τ (a constant number), join the s addresses into one key of
   O(log m) bits and look it up in the dictionary with the m keys "positions of U_j" and values
   "positions of U_{π(j)}". This is the dictionary of the published paper (Lemma 6, `dictStage`). A
-  key that is not in the table returns 0.
+  key that is not in the table returns 0. A lookup counts only if all its places exist (`hasPos`), so an
+  unused place cannot be mistaken for position 0.
 - *Layer 21* (`Rz.par`): collect the parallel lookups.
 - *Layers 22–24*: turn each address into the position it names, with weight w (using w copies of
   the two halves of the address), and add. The result is rep(π(A)) (`rep_out`).
@@ -82,14 +87,21 @@ N (`block_exists`).
 **Stacking** (`net_append`, `stacks_of_blocks`). The blocks have the same format and the same neurons
 on both sides, so they can be composed. |π(A)| = |A|, so the bound v holds after every layer. ∎
 
-## At every density (Lean: `stacking_sharp`, `stacking_upper`)
+## At every density up to (ln m)² (Lean: `stacking_sharp`, `stacking_upper`)
 
-Near density ln m some patterns have only a few ones. The theorem still holds, with success probability at
-least (1 − (1 − p)^d)^m − o(1), the probability that no pattern is all zeros, and nothing does better.
-The changes:
-- Feature j gets min(s, |c_j|) positions instead of s, all with weight w.
+Same setting: d with m ≤ d² ≤ 8m·log₂ m, blocks of depth 24 with at most 288n² bits, and one event on c for
+all permutations at once. Now p can be anything with pd ≤ (ln m)². Near density ln m some patterns have only
+a few ones. The success probability is at least (1 − (1 − p)^d)^m − η for all large m, uniformly in p.
+(1 − (1 − p)^d)^m is the probability that no pattern is all zeros. No readable state exists otherwise, so
+nothing does better. `stacking_upper` states this for the format used here, and `thresholdD_upper` for any
+output whatsoever.
+
+For pd < 0.9 ln m this probability tends to 0 and there is nothing to prove. For pd ≥ 0.9 ln m the changes are:
+- Feature j gets min(s, |c_j|) positions instead of s, all with the same weight w. For a short pattern that
+  is every one it has (at least one), and w ≥ 1 is more than the readout needs.
 - Positions of short patterns (fewer than L/100 ones) are reserved, as in Theorem D: long patterns choose
-  their positions elsewhere. Supports of different short patterns are disjoint.
+  their positions elsewhere. Supports of different short patterns are disjoint, with probability tending
+  to 1 (this uses pd ≥ 0.9 ln m).
 - A short pattern has nothing lit in it unless it is active. So the readout is right, and one lit position
   of a short pattern already shows that it is active.
 - The keys of the table are lists of s positions with repetitions, and a repeated position is written
@@ -106,7 +118,7 @@ log₂(m!) − 1 = Ω(m log m) bits and width Ω(√(m log m)) at constant depth
 ## What this does and does not cover
 
 - Any fixed v, density up to (ln m)². `stacking` needs density above a·ln m, a > 1. `stacking_sharp`
-  (`EdgeLimit.lean`) removes this condition, see below. ±1 codes are not covered.
+  (`EdgeLimit.lean`) removes this condition, see above. Denser codes and ±1 codes are not covered.
 - The layers are permutations. The task can be different in every layer. A product of permutations is
   again a permutation, so part 3 alone could also be met by one block. The content is in part 2: the
   output of a block is in the format, and on the neurons, that the next block reads, and the state
@@ -125,5 +137,12 @@ log₂(m!) − 1 = Ω(m log m) bits and width Ω(√(m log m)) at constant depth
 Hänni, Mendel, Vaintrob and Chan (arXiv:2408.05451) stack layers that compute in superposition, with
 approximate computation and error-correction layers, at larger width. Adler and Shavit
 (arXiv:2409.15318) write their code exactly, so their layers can be stacked at width O(√m·log m).
+Linsefors and Bushnaq ("Circuits in Superposition 2", LessWrong, June 2025) embed many small circuits in
+one large network, with noise bounds over several layers. Gibson ("Ping pong computation in superposition",
+LessWrong, December 2025) gives a construction with zero error for exactly one active circuit at a time and a
+designed layout of memory blocks: T = D²/d² circuits of width d at width about D. So stacking without error
+is not new as such. What is different here: a random code read by a threshold, up to v active features,
+and a bound on the bits. Theorem H.5 of "The Ball and the Box" (arXiv:2610.11744) composes threshold circuits
+with Gaussian codes; it bounds the dimension and does not count neurons or bits.
 I found no earlier statement at width O(√(m log m)) for a random code. That is the result of a
 search, not a proof that none exists.

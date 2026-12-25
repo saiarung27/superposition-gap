@@ -4,20 +4,21 @@ Dec 24, 2026 · Sai Arun Gunuganti
 
 ## Summary
 
-When the network’s output only has to be read correctly (threshold readout), the counting method gives about m·log₂ m bits and no more, so it cannot recover the extra √log m factor that exact writing forces. Both directions are proved below with explicit constants.
+When the network’s output only has to be read correctly (threshold readout), the counting method gives a lower bound of about m·log₂ m bits, and it cannot give more than about 2m·log₂ m at the widths that matter. So it cannot recover the extra √log m factor that exact writing forces. Both directions are proved below with explicit constants. Everything here is about permutations of the features.
+
+This note covers Theorems A and B in full and Theorem C in outline. Later notes: `threshold-upper-bound.md` (Theorem C), `sharp-threshold.md` (Theorem D), `stacking.md` (Theorem E), `sign-borderline.md` (Theorem F).
 
 **Proved here (on paper, every step written out, and in Lean):**
 
-- **Theorem A.** Under threshold readout with a random output code, a network that reads correctly with probability at least 1/2 needs at least m·log₂ m − 1 bits. This is the Adler–Shavit bound, re-derived for the looser rule.
+- **Theorem A.** Under threshold readout with a random output code, a network that reads correctly with probability at least 1/2 needs at least m·log₂ m − 1 bits. This is the counting argument of Adler and Shavit, carried out for the looser rule. The statement differs from theirs: the permutation is fixed and the output code is random and independent of the input code.
 - **Theorem B.** For any code with at least 13 ones per feature on average, and a code length d meeting stated size conditions, there are outputs under which the counting method cannot demand more than log₂(2(d+1)) + 3·log₂(d/11) bits per feature, which is less than 4·log₂ d.
 - **Consequence.** Exact writing costs about (L/2)·log₂(1/p) bits per feature (Theorem 3(c) of the paper), which carries an extra factor of log(d/L). Threshold readout removes that factor from what counting can prove.
-- **Theorem C.** A depth-2 ReLU network of width Θ(√(m log m)) and O(m log m) bits decodes correctly under threshold readout, for Bernoulli input and output codes with L ≥ a ln m (a > 1) and up to v active features. So Theorem A is tight up to a constant factor.
+- **Theorem C.** A depth-2 ReLU network of width Θ(√(m log m)) and O(m log m) bits decodes correctly under threshold readout, for permutations, Bernoulli input and output codes with a ln m ≤ L ≤ (ln m)² (a > 1), and up to v active features. So Theorem A is tight up to a constant factor.
 
 **Not proved:**
 
-- Now answered by Theorem C: yes, a two-layer network of width Θ(√(m log m)) works, for Bernoulli input and output codes and every density above ln m. Lean bounds its failure probability by an explicit sum; that the sum tends to 0 is on paper. Not covered: chaining layers, and the window L = (1 + o(1)) ln m.
-- Codes with fewer than 13 ones per feature on average.
-- Theorems A and B and the signed-code extension are all proved in Lean.
+- Theorem B says nothing about codes with fewer than 13 ones per feature on average.
+- Nothing here is about ANDs, or about writing the output code exactly.
 
 ## Glossary
 
@@ -28,7 +29,7 @@ When the network’s output only has to be read correctly (threshold readout), t
 | Random code | Each entry of each column is 1 with probability p, independently. L = pd is the average number of 1s per column. |
 | Superposition | Storing m features in fewer than m neurons, by overlapping their patterns. |
 | Width n | Neurons per layer. The code length satisfies d ≤ n. |
-| Bits B | Total description length of the network’s weights. At most 2^B networks have B bits or fewer. |
+| Bits B | Total description length of the network’s weights. At most 2^B networks have B bits or fewer. (The cost of an entry is the length of a prefix code, so by Kraft’s inequality the bound is 2^B and not 2^(B+1).) |
 | Exact writing | The network must output a feature’s column perfectly. |
 | Threshold readout | The output y is read by Adler and Shavit’s decoder: feature j is declared active when the overlap ⟨column j, y⟩ is at least half the number of 1s in column j. |
 | Reads correctly | For every single active input feature k, the decoder returns exactly the one intended output feature. |
@@ -65,7 +66,7 @@ A zero column is left out of every S(y): ⟨x, y⟩ ≥ 0 = |x|/2 would hold for
 6. By the union bound over the at most 2^B networks of size at most B, P(some network reads correctly) ≤ 2^B·m^(−m).
 7. If this is at least 1/2, then 2^B ≥ m^m/2, so B ≥ m·log₂ m − 1. ∎
 
-With square layers of width n and a constant number of layers, B is at most a constant times n², so n is at least a constant times √(m·log m). This matches the Adler–Shavit lower bound.
+With square layers of width n, a constant number of layers and O(1) bits per parameter on average, B is at most a constant times n², so n is at least a constant times √(m·log m). This matches the Adler–Shavit lower bound.
 
 ## Theorem B: outputs that make every μ(Tₖ) large
 
@@ -103,15 +104,15 @@ P(T_k \mid |x|=\tau) \ge \frac{(\tau)_3}{(d)_3}\left(1 - e_1 - e_2\right),\quad 
 
 ## What Theorem B says about the counting method
 
-The counting method cannot prove more than about 4·log₂ d bits per feature under threshold readout. Here is why, stated precisely.
+The counting method cannot prove more than about 4·log₂ d bits per feature under threshold readout. Here “counting method” means one specific argument, the one used for Theorem A. An argument that also uses which outputs a small network can produce is not ruled out. Stated precisely:
 
-The counting method bounds P(some network reads correctly) by 2^B times the largest value that μ(T₁)·…·μ(Tₘ) can take for a single network. By Theorem B, outputs exist for which this product is at least
+The counting method bounds P(some network reads correctly) by 2^B times a bound on μ(T₁)·…·μ(Tₘ) that holds for all outputs y₁, …, yₘ. By Theorem B, outputs exist for which this product is at least
 
 ```latex
 \left(\frac{(\tau-2)^3}{2(d+1)d^3}\right)^m
 ```
 
-So the best conclusion the method can reach is B ≥ m·log₂(2(d+1)d³/(τ−2)³) − 1. Since τ − 2 ≥ 11, this is at most m·(log₂(2(d+1)) + 3·log₂(d/11)), which is less than 4m·log₂ d. At the widths that matter, d is about √(m·log m), so this is about 2m·log₂ m: the same order as Theorem A.
+So the best conclusion this argument can reach is B ≥ m·log₂(2(d+1)d³/(τ−2)³) − 1. Since τ − 2 ≥ 11, this is at most m·(log₂(2(d+1)) + 3·log₂(d/11)), which is less than 4m·log₂ d. At the widths that matter, d is about √(m·log m), so this is about 2m·log₂ m: the same order as Theorem A.
 
 **What this does not say:**
 
@@ -124,27 +125,27 @@ So the best conclusion the method can reach is B ≥ m·log₂(2(d+1)d³/(τ−2
 Under exact writing, counting forces an extra factor of log(d/L) per feature; under threshold readout it cannot.
 
 - **Exact writing (Theorem 3(c) and Corollary 4 of the paper, in Lean).** One fixed network writes one determined column, and a column with s ones has probability at most p^s. This gives about (L/2)·log₂(1/p) bits per feature. With L = a·log₂ m and d near √(m log m), that is about (a/4)·log₂ m·log₂ m, which forces width √m·log m.
-- **Signed codes (new file Signed.lean, in Lean, local branch only).** The same bound holds for any entry law where zero has probability 1−q and each nonzero value has probability at most r. For ±1 codes (q = p, r = p/2) the bound is at least as strong as for 0/1 codes, and Corollary 4’s width bound √m·log m carries over with the same constant, for any fixed injective output format. So random signs do not help when the output must be written exactly.
+- **Signed codes (Signed.lean, in Lean).** The same bound holds for any entry law where zero has probability 1−q and each nonzero value has probability at most r. For ±1 codes (q = p, r = p/2) the bound is at least as strong as for 0/1 codes, and Corollary 4’s width bound √m·log m carries over for any fixed injective output format. (If the format uses two outputs per entry, the constant for the code length changes accordingly.) So random signs do not help when the output must be written exactly.
 - **Threshold readout (Theorems A and B here, on paper and in Lean).** About log₂ m to 4·log₂ d bits per feature, so counting stops at width √(m·log m).
 
 ## Numerical checks
 
 Every check of Theorem B passed at four sizes. These checks catch mistakes; they are not the proof.
 
-At each size the script confirmed that (C1)–(C5) hold, that 3w ≥ τ/2 > 2w, that all 3m position pairs of the triples are distinct (so no two triples share two points), that capture equals containing the whole triple in 3,000 random tests, and that P(|x| = τ) ≥ 1/(d+1). It then measured, by simulation over 4,000 columns, the chance that no other chosen triple lies inside a column containing Pₖ, and compared it with the bound 1 − e₁ − e₂ from step 6.
+At each size the script confirmed that (C1)–(C5) hold, that 3w ≥ τ/2 > 2w, that all 3m position pairs of the triples are distinct (so no two triples share two points), that capture equals containing the whole triple in 3,000 random tests, and that P(|x| = τ) ≥ 1/(d+1). It then measured, by simulation over 4,000 columns, the chance that no other chosen triple lies inside a column containing Pₖ, and compared it with the bound 1 − e₁ − e₂ from step 6. (The script was not kept.) The column “Theorem B” is the bound log₂(2(d+1)) + 3·log₂(d/(τ−2)) of the theorem. The column “Sharper” is −log₂ of P(|x| = τ)·((τ)₃/(d)₃)·(1 − e₁ − e₂), computed exactly from step 6 without the last simplifications.
 
-| d | m | L | τ | Bound 1 − e₁ − e₂ | Simulated | Bits per feature | log₂ m |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 3,000 | 100,000 | 13 | 13 | 0.967 | 0.984 | 28.5 | 16.6 |
-| 3,000 | 1,000,000 | 13 | 13 | 0.943 | 0.947 | 28.5 | 19.9 |
-| 6,000 | 1,000,000 | 20 | 20 | 0.936 | 0.959 | 29.6 | 19.9 |
-| 12,000 | 4,000,000 | 13 | 13 | 0.991 | 0.994 | 34.5 | 21.9 |
+| d | m | L | τ | Bound 1 − e₁ − e₂ | Simulated | Theorem B, bits per feature | Sharper | log₂ m |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 3,000 | 100,000 | 13 | 13 | 0.967 | 0.984 | 36.8 | 27.1 | 16.6 |
+| 3,000 | 1,000,000 | 13 | 13 | 0.943 | 0.947 | 36.8 | 27.2 | 19.9 |
+| 6,000 | 1,000,000 | 20 | 20 | 0.936 | 0.959 | 38.7 | 28.5 | 19.9 |
+| 12,000 | 4,000,000 | 13 | 13 | 0.991 | 0.994 | 44.8 | 33.1 | 21.9 |
 
 An earlier, superseded construction with random sets of positions (dense codes only, at least 24·ln(16m) ones per feature) was also checked against exact binomial and hypergeometric sums at 8 sizes from m = 2 to m = 2²⁰; every inequality held. Theorem B replaces it because it covers sparse codes and gives a better constant.
 
 ## Theorem C: width √(m log m) suffices under threshold readout
 
-Under threshold readout, a ReLU network of depth 2 and width Θ(√(m log m)) with O(m log m) bits computes Neural Permutation for random Bernoulli input and output codes, for every input with at most v active features. With Theorem A this is tight up to a constant factor: the extra √(log m) in Adler–Shavit comes only from writing the output exactly.
+Under threshold readout, a ReLU network of depth 2 and width Θ(√(m log m)) with O(m log m) bits computes Neural Permutation for random Bernoulli input and output codes, for every input with at most v active features. With Theorem A this is tight up to a constant factor. So for permutations the extra √(log m) is the price of writing a random code exactly. The density range is a ln m ≤ L ≤ (ln m)².
 
 **Idea in plain words.** The readout only needs the output to overlap the right pattern in half its ones. So the network lights a constant number s of positions of that pattern, each with weight w ≈ L/(2s), instead of all L ≈ log m of them. A Willshaw associative memory (a 0/1 matrix plus a threshold) stores “feature k → its s positions” for all m features in about m·log m binary weights.
 
@@ -172,17 +173,12 @@ Under threshold readout, a ReLU network of depth 2 and width Θ(√(m log m)) wi
   - the false-positive bound;
   - the load bound for the cyclic rule.
 - Lean also proves that the network is a Net of depth 2 and width 2n, the model of Theorem A, with at most 12n(2n+1) + 8n·log₂ M bits (netC\_yout, netC\_mem\_nets). The kernel replay accepts all of this, with only the three standard axioms.
-- On paper only:
-  - that the five terms tend to 0 for the stated parameters;
-  - that an integer w exists;
-  - the offset assignment;
-  - the zero-pattern argument for a < 1. All of these are elementary arithmetic.
+- Lean also proves the limit (thresholdC\_limit), with the existence of w and the offsets, and the zero-pattern argument for a < 1 (sparse\_fails).
 - A simulation of an earlier variant (random choice of positions, constant-weight inputs, m = 4096) recovered every feature’s positions exactly. Its few decoding failures were all of the kinds the proof rules out. The details are in the repo note.
 
 **Limits.**
 
-- The window L = (1 + o(1)) ln m is not covered.
-- Chaining layers is not addressed. The output lights s positions, not the full pattern. A heuristic count suggests that a compact chained format needs about log m / log log m positions per feature; this is not proved.
+- Theorem C alone does not cover the window L = (1 + o(1)) ln m (Theorem D does) or chaining (Theorem E does, with another format). ANDs and densities above (ln m)² are not covered by any of the theorems.
 - The constants are large, so the error bound is small only for large m.
 
 ## Status and open questions
@@ -193,14 +189,14 @@ Theorems A and B are proved on paper and in Lean; the Lean kernel accepts both, 
 | --- | --- |
 | Theorem A (threshold readout needs m·log₂ m − 1 bits) | Lean: thresholdA, thresholdA\_bits in Threshold.lean. Holds for every capture rule and every fixed readout map |
 | Theorem B (triple construction, L ≥ 13) | Lean: thresholdB in ThresholdB.lean, with mode\_exists and tripleB\_abstract |
-| Theorem C (width Θ(√(m log m)) suffices) | Lean: thresholdC\_main (failure probability ≤ explicit sum), netC\_yout and netC\_mem\_nets (the network is a Net with O(n²) bits). The limit of the sum is on paper |
+| Theorem C (width Θ(√(m log m)) suffices) | Lean: thresholdC\_main (failure probability ≤ explicit sum), netC\_yout and netC\_mem\_nets (the network is a Net with O(n²) bits), thresholdC\_limit (the limit) |
 | Signed-code exact-writing bound | Lean: corollary4\_signed in Signed.lean |
 | Where | Branch research/signed-codes of superposition-gap |
 | Checks | All Lean files rebuilt from scratch; leanchecker replay accepted; no sorry |
 
 **Open questions:**
 
-- Answered by Theorem C (yes, width Θ(√(m log m)), for Bernoulli input and output codes, every density L ≥ a ln m with a > 1). Still open: chaining such layers, and the window L = (1 + o(1)) ln m.
+- Open: ANDs under threshold readout, stacking for ±1 codes, the smallest depth of a stacked step, and densities above (ln m)².
 - Codes with fewer than 13 ones per feature on average are not covered by Theorem B.
 - Parked: the exact constant for the counting method, between log₂ m (proved floor) and about 4·log₂ d (proved ceiling) bits per feature, is not settled. It changes the width bound by at most a factor of √2.
 

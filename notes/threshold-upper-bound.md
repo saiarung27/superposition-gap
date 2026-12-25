@@ -17,8 +17,9 @@ Status:
 
 ## Plain summary
 
-Adler and Shavit's network for Neural Permutation must write the whole output pattern, all
-L ≈ log m ones of it, exactly. That is what costs the extra √(log m) in width.
+Adler and Shavit's network for Neural Permutation writes the whole output pattern, all
+L ≈ log m ones of it, exactly. For random codes this costs an extra √(log m) in width (Theorem 3(c) and
+Corollary 4 of the paper).
 
 Under threshold readout the decoder only asks that the output overlap the right pattern in at
 least half its ones and every other pattern in less than half. So the network only has to
@@ -43,7 +44,8 @@ which matches Theorem A up to a constant factor.
 - Input code: h₁, …, hₘ ∈ {0,1}ⁿ with independent Bernoulli(q) entries, K₀ = qn, independent of
   the output code. This is Adler and Shavit's kind of input code. The input for active set A is
   x = Σ_{k∈A} h_k.
-- Readout: feature j is read as active iff 2⟨c′ⱼ, y⟩ ≥ |c′ⱼ| (Adler–Shavit's decoder).
+- Readout: feature j is read as active iff c′ⱼ has at least one 1 and 2⟨c′ⱼ, y⟩ ≥ |c′ⱼ|. This is
+  Adler–Shavit's decoder, which divides by |c′ⱼ|, so an all-zero pattern is never read.
 - Correctness for A: the features read as active are exactly π(A).
 
 ## Construction
@@ -69,7 +71,8 @@ That is O(n²) bits.
 
 ## Theorem C
 
-Let 𝒜 be the family of active sets with 1 ≤ |A| ≤ v (|𝒜| ≤ 2m^v for m ≥ 2). If u ≤ 2sw,
+Let 𝒜 be the family of active sets with 1 ≤ |A| ≤ v (|𝒜| ≤ 2m^v for m ≥ 2). The empty set needs no event:
+then a = 0 < θ, so y = 0 and nothing is read. K₀ is an integer. If u ≤ 2sw,
 2r₀w < ℓ, w > 0, ℓ > 0 and s ≤ ℓ, then the probability that the network decodes some A ∈ 𝒜
 wrongly is at most
 
@@ -87,19 +90,23 @@ This is `thresholdC_main` in Lean, with t = 2Fs and h_max = 2K₀.
 a(β ln β − β + 1) > 1 (possible because 1 − ε + ε ln ε → 1 as ε → 0 and β ln β − β + 1 → ∞),
 then s = ⌈2βr₀/ε⌉. Let a·ln m ≤ L ≤ (ln m)², K₀ = ⌈2(v+3) log₂ m⌉ and
 n = ⌈√(32e·v·s·m·K₀)⌉. Then the bound tends to 0 as m → ∞. So a network with 2n = Θ(√(m log m))
-hidden neurons and O(m log m) bits computes Neural Permutation with threshold readout, for
-Bernoulli input and output codes, for every input with at most v active features. With
-Theorem A this is tight up to a constant factor.
+hidden neurons and O(m log m) bits computes Neural Permutation under threshold readout, for
+Bernoulli input and output codes, for every input with at most v active features. The statement is for
+each π separately, the network may depend on both codes, and "large m" depends on v and a. With
+Theorem A the number of bits is tight up to a constant factor, and so is the width among networks of
+constant depth with O(1) bits per parameter on average.
 
 **Why a > 1 is the right range.** If L ≤ (1 − η) ln m for a fixed η > 0, then with probability
 tending to 1 some output pattern is all zeros. No readout ever reads a zero pattern (the
-threshold rule needs at least one 1), so no network of any size solves the problem.
+threshold rule needs at least one 1), so no network of any size solves the problem. Here n → ∞, so that
+p = L/n is small. The Lean statement `sparse_fails` asks for p ≤ (1 − a)/2. Without such a condition the
+claim is false: for n = 1 and p = 1 no pattern is zero.
 
 Proof: P(no zero pattern) = (1 − (1−p)ⁿ)^m ≤ exp(−m(1−p)ⁿ). For p ≤ 1/2, ln(1−p) ≥ −p − p², so
 (1−p)ⁿ ≥ exp(−L(1+p)) ≥ m^{−(1−η)(1+p)}. Since p = L/n → 0, eventually (1−η)(1+p) ≤ 1 − η/2,
 so m(1−p)ⁿ ≥ m^{η/2} → ∞.
 
-The only density not covered is L = (1 + o(1)) ln m.
+Theorem C does not cover L = (1 + o(1)) ln m (Theorem D does) or L > (ln m)².
 
 ## Proof
 
@@ -128,7 +135,8 @@ sets.
 **Step 3: E4** (Lean: `sum_offsets_le`, `load_tail`).
 - U_k depends only on c′_{π(k)}, so the events j ∈ U_k are independent over k.
 - Shifting positions by o maps the rule with offset 0 on the shifted column to the rule with
-  offset o, and the shifted column has the same law. So, summed over all n offsets, position j
+  offset o, and the shifted column has the same law. (This is an identity of probabilities, not of
+  the counts for one fixed column.) So, summed over all n offsets, position j
   is chosen with total probability E|U(0, x)| ≤ s.
 - Each offset is used by at most F features, so E[load of j] ≤ Fs.
 - E[2^{load}] = ∏_k (1 + P(j ∈ U_k)) ≤ e^{Fs}, so P(load ≥ 2Fs) ≤ e^{Fs}/2^{2Fs}. Union over
@@ -182,10 +190,12 @@ and average over the output code.
 
 ## What this does and does not show
 
-- It closes the √(log m) gap between Adler and Shavit's bounds under threshold readout, for
-  their kind of input and output codes and any fixed sparsity v. The extra factor comes only
+- For Neural Permutation it closes the √(log m) gap between Adler and Shavit's bounds if the output only has
+  to be read by their threshold decoder. This is for their kind of input and output codes and any fixed
+  sparsity v. It does not do so in their format, in which the code of the answer is written exactly, and it
+  says nothing about ANDs. The extra factor comes only
   from exact writing (Theorem 3(c) and Corollary 4 of the paper).
-- It covers every density L ≥ a ln m with a > 1. Below (1 − η) ln m the problem cannot be solved
+- It covers a ln m ≤ L ≤ (ln m)² with a > 1. Below (1 − η) ln m the problem cannot be solved
   at all. The window L = (1 + o(1)) ln m is settled by Theorem D (`sharp-threshold.md`).
 - Chaining. The output lights s positions of the next code, not the whole pattern. Feeding this
   into a second associative memory directly does not seem to work at this width. A block of constant
@@ -194,6 +204,10 @@ and average over the output code.
   below uses practical constants and tests the mechanism, not the theorem's constants.
 
 ## Numerical check (mechanism only, practical constants)
+
+The scripts for this table and the one at the end were not kept, so these two tables cannot be rerun from
+the repository. They are superseded by the experiment in [`programs/practical-size`](../programs/practical-size),
+which comes with its code.
 
 This used the earlier random choice of the s positions (not the cyclic rule) and a
 constant-weight input code with K = 16; m = 4096, n = 2400.
@@ -243,22 +257,24 @@ probability at least 1/2 forces m·log₂ m ≤ B + 1.
 - The new term is at most m·exp(−(L/2)(1 − λ))·λ^{−(s−1)} for any 0 < λ ≤ 1 (`lower_tail`,
   `moment_le_exp`). It tends to 0 when L ≥ a ln m with a > 2: pick λ with a(1 − λ)/2 > 1.
 - The other terms behave as in the 0/1 case.
-- So for ±1 codes, width Θ(√(m log m)) suffices for every L ≥ a ln m with a > 2. With the lower
-  bound, this is tight.
+- So for ±1 codes, width Θ(√(m log m)) suffices for a ln m ≤ L ≤ (ln m)² with a > 2. The bits match the lower
+  bound up to a constant.
 
 **Why a > 2 here.** A network in this model outputs y ≥ 0. A column with no +1 entry has
 ⟨c′ⱼ, y⟩ ≤ 0, so it can never be read (it would need at least one nonzero entry and
 2⟨c′ⱼ, y⟩ ≥ that number). If L ≤ (2 − η) ln m, some column has no +1 entry with probability
 tending to 1, by the same computation as the zero-pattern argument with p/2 in place of p. So
 then no network of any size solves the problem. In Lean: `thresholdCS_upper_net` (any ReLU
-network succeeds with probability at most (1 − (1 − p/2)ⁿ)^m) and `sparseS_fails`.
+network succeeds with probability at most (1 − (1 − p/2)ⁿ)^m) and `sparseS_fails` (which asks for
+p ≤ (2 − a)/2, as in the 0/1 case).
 
 The window L = (2 + o(1)) ln m is settled by Theorem F (`sign-borderline.md`). A model whose last layer may output negative
 values could use the −1 entries too; that variant is not treated here.
 
 **Answer to "do random ±1 codes reach the lower bound?"**
-- Under threshold readout: yes, for L ≥ a ln m with a > 2 (Lean: `thresholdCS_limit`).
-  But plain 0/1 codes already do, for a > 1. The signs are not what closes the gap; the
+- Under threshold readout, for permutations: yes, for a ln m ≤ L ≤ (ln m)² with a > 2 (Lean:
+  `thresholdCS_limit`), and by Theorem F at every L ≤ (ln m)² whenever every column has a +1 entry, up to
+  a probability that tends to 0. But plain 0/1 codes already do, for a > 1. The signs are not what closes the gap; the
   readout is.
 - Under exact writing: no. `corollary4_signed` gives width at least γ√m·log₂ m for ±1 codes
   too.
@@ -277,4 +293,5 @@ At n = 2400 the memory is too full for a threshold of half the expected input si
 active features, many spurious positions fire. The theorem's condition n² ≥ 32e·v·s·m·K₀ exists
 to keep the memory sparse. With a sparser memory (n = 6000) almost everything decodes, for 0/1
 and for ±1 codes. These sizes are still far below the theorem's constants, so the few
-remaining failures are expected and say nothing against it.
+remaining failures are expected and say nothing against it. (With n = 6000 > m = 4096 this run does not show
+any saving of space; `programs/practical-size` does.)

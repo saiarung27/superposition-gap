@@ -1,4 +1,4 @@
-# Theorem D: the exact threshold for Neural Permutation under threshold readout
+# Theorem D: Neural Permutation under threshold readout, at every density up to (ln m)²
 
 Status: proved on paper (below) and in Lean, including the limit. The Lean statements are
 `thresholdD_limit` (what the network achieves) and `thresholdD_upper` (nothing can do better) in
@@ -13,7 +13,8 @@ Theorem C needed the patterns to have at least a·ln m ones with a > 1. Theorem 
 condition. It shows that the network of width Θ(√(m log m)) succeeds with probability equal,
 up to a vanishing error, to the probability that no output pattern is all zeros. A zero
 pattern can never be read by any network, so nothing can do better. This gives the exact
-answer at every density, including the window L ≈ ln m that Theorem C left open.
+answer, up to an error that tends to 0, at every density L ≤ (ln m)², including the window L ≈ ln m that
+Theorem C left open. Denser codes, ANDs and exact writing are not covered.
 
 The one change: features whose target pattern is short (fewer than εL ones) light every one of
 their target's positions with weight 1. These positions form a small reserved set F, and every
@@ -48,7 +49,8 @@ active (it needs at least one 1). The active set {π⁻¹(j)} must be read as {j
 - s = ⌈2βr₀/ε⌉ + 1.
 - K₀ = ⌈2(v+3) log₂ m⌉, θ = ⌈K₀/2⌉, F_off = ⌈m/n⌉, and n = ⌈√(32e·v·(s+r)·m·K₀)⌉.
 - w is an integer in [βL/(2s), (t* − 2r₁)/(2r₀)). This interval has length at least
-  εL/(4r₀) − r₁/r₀ ≥ 1 for large m.
+  εL/(4r₀) − r₁/r₀ ≥ 1 when L ≥ 0.9 ln m and m is large (depending on v). For smaller L take w = 1. The
+  network is then of no use, but there is also nothing to prove (Step 2).
 
 ## Construction
 
@@ -72,12 +74,15 @@ active (it needs at least one 1). The active set {π⁻¹(j)} must be read as {j
   they lie in F, which long targets avoid.)
 - E3S: for every A and every long pattern j ∉ π(A), pattern j has at most r₁ ones among the
   supports of short targets of A.
-- E1′, E4, E2: input sizes, loads and no false positives, as in Theorem C. Loads are for the
-  rule "first s + r ones", which contains U_k on E6.
+- E1′, E2: input sizes and no false positives, as in Theorem C.
+- E4: every position is in the first s + r ones (in the cyclic order) of fewer than 2F_off(s + r) features.
+  For a long target this set contains U_k on E6. For a short target it need not, but the positions of short
+  targets lie in F, and by E5 a position of F is chosen by one feature only. So on E5 ∩ E6 ∩ E4 every
+  position has load below 2F_off(s + r).
 
 ## Step 1: the events imply correctness
 
-Fix A with |A| ≤ v. By E2 the lit set is exactly U = ∪_{k∈A} U_k.
+Let L ≥ 0.9 ln m and m large. Fix A with |A| ≤ v (for A = ∅ nothing is lit and nothing is read). By E2 the lit set is exactly U = ∪_{k∈A} U_k.
 
 - **Long target k.** U_k is defined: c′_{π(k)} has at least t* ones and, by E6, at most r of them
   in F (for a long pattern, F = F_{−π(k)}). So at least t* − r ≥ s ones lie outside F. Then
@@ -94,8 +99,8 @@ So on all the events the readout returns exactly π(A).
 
 ## Step 2: each event except E₀ fails with probability o(1)
 
-We may assume L ≥ 0.9 ln m. Otherwise P(E₀) ≤ exp(−m(1−p)ⁿ) → 0 and the statement holds
-trivially (both sides are o(1)).
+We may assume L ≥ 0.9 ln m. Otherwise P(E₀) ≤ exp(−m(1−p)ⁿ), which is increasing in p, and at L = 0.9 ln m
+it is at most exp(−m^{0.05}) for large m. So P(E₀) → 0 uniformly over these L, and P(correct) ≥ 0 is enough.
 
 - **E1hi.** By the upper tail bound with λ = β: at most m·e^{−L g(β)} ≤ m^{1 − 0.9·2.54} → 0.
 - **E_S.** E[#short] = m·P(Bin(n,p) < t*) ≤ m·e^{−L h(ε)} ≤ m^{1 − 0.9·0.94} ≤ m^{0.16}. By
@@ -105,8 +110,8 @@ trivially (both sides are o(1)).
   P(Bin(n−1,p) < t*) ≤ P(Bin(n,p) < t*)/(1−p), this is at most 4n·p²·e^{−2Lh(ε)} for p ≤ 1/2.
   Summed over pairs: at most 2m²·(L²/n)·m^{−1.8·0.94} ≤ m^{0.31}·L²/n → 0, since
   n ≥ √m and L ≤ (ln m)².
-- **E6.** Fix j. F_{−j} depends only on columns other than j. On E_S it has at most N*·t*
-  positions. So P(E_S and pattern j has at least r + 1 = 4 ones in F_{−j}) ≤ (N*·t*·p)⁴. Since
+- **E6.** Fix j. F_{−j} depends only on columns other than j. E_S implies |F_{−j}| ≤ N*·t*, and this last
+  condition does not involve column j, so we may bound the probability of it instead of E_S. So P(E_S and pattern j has at least r + 1 = 4 ones in F_{−j}) ≤ (N*·t*·p)⁴. Since
   N*·t*·p ≤ m^{0.2}·L²/n ≤ m^{−0.3}·(ln m)⁴, the union over m columns is at most
   m^{1−1.2}·polylog(m) → 0.
 - **E3L.** Fix A and j ∉ π(A), and let U′ be the positions that long targets of A would choose if
