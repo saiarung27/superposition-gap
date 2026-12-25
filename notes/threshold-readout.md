@@ -1,0 +1,162 @@
+# Threshold readout and the superposition log gap: proofs
+
+Dec 24, 2026 · @SAI ARUN GUNUGANTI
+
+## Summary
+
+When the network’s output only has to be read correctly (threshold readout), the counting method gives about m·log₂ m bits and no more, so it cannot recover the extra √log m factor that exact writing forces. Both directions are proved below with explicit constants.
+
+**Proved here (on paper, every step written out, and in Lean):**
+
+- **Theorem A.** Under threshold readout with a random output code, a network that reads correctly with probability at least 1/2 needs at least m·log₂ m − 1 bits. This is the Adler–Shavit bound, re-derived for the looser rule.
+- **Theorem B.** For any code with at least 13 ones per feature on average, and a code length d meeting stated size conditions, there are outputs under which the counting method cannot demand more than log₂(2(d+1)) + 3·log₂(d/11) bits per feature, which is less than 4·log₂ d.
+- **Consequence.** Exact writing costs about (L/2)·log₂(1/p) bits per feature (Theorem 3(c) of the paper), which carries an extra factor of log(d/L). Threshold readout removes that factor from what counting can prove.
+
+**Not proved:**
+
+- Whether a real network can reach width O(√(m log m)) with a random output code and threshold readout. Theorem B only says the counting method cannot rule it out.
+- Codes with fewer than 13 ones per feature on average.
+- Theorems A and B and the signed-code extension are all proved in Lean.
+
+## Glossary
+
+| Term | Plain meaning |
+| --- | --- |
+| Feature | One thing the network represents, such as “cat”. There are m features. |
+| Code, column | Each feature gets a pattern of 0s and 1s of length d, called its column. The code is all m columns. |
+| Random code | Each entry of each column is 1 with probability p, independently. L = pd is the average number of 1s per column. |
+| Superposition | Storing m features in fewer than m neurons, by overlapping their patterns. |
+| Width n | Neurons per layer. The code length satisfies d ≤ n. |
+| Bits B | Total description length of the network’s weights. At most 2^B networks have B bits or fewer. |
+| Exact writing | The network must output a feature’s column perfectly. |
+| Threshold readout | The output y is read by Adler and Shavit’s decoder: feature j is declared active when the overlap ⟨column j, y⟩ is at least half the number of 1s in column j. |
+| Reads correctly | For every single active input feature k, the decoder returns exactly the one intended output feature. |
+| Counting method | Bound the chance that one fixed network works, multiply by the number of networks (at most 2^B), and conclude B must be large. |
+| μ(T) | The probability that a random column lands in the set T. |
+| Falling factorial (a)₃ | a(a−1)(a−2). In general (a)ᵣ is the product of r numbers counting down from a. |
+| Triple | A set of 3 coordinate positions. |
+| Union bound | P(A or B or …) ≤ P(A) + P(B) + … |
+| AM–GM inequality | The product of m nonnegative numbers is at most (their average)^m. |
+
+## The model
+
+The setting is the paper’s: a fixed input code, a random output code, and networks counted by their bits. Only the readout rule changes.
+
+1. **Codes.** The input code c is any code, fixed in advance and independent of the output code. The output code c′ has m columns c′₁, …, c′ₘ in {0,1}^d with independent entries, each 1 with probability p. A permutation π of the m features is fixed.
+2. **Networks.** A network has integer weights and ReLU layers, as in the paper. Its output on the input code c(k) of feature k is a vector of nonnegative integers; yₖ denotes its first d coordinates. At most 2^B networks have size B bits or less (this is Lean’s card\_nets).
+3. **Capture.** For a nonzero column x and a vector y ≥ 0, y captures x when ⟨x, y⟩ ≥ |x|/2, where |x| is the number of 1s in x. S(y) is the set of nonzero columns that y captures.
+4. **Reads correctly.** The network reads correctly when, for every k, the columns captured by yₖ are exactly the one column c′\_{π(k)}.
+5. **The key sets.** Tₖ = S(yₖ) minus every S(yₗ) with ℓ ≠ k. These are the columns captured by yₖ and by no other output.
+
+A zero column is left out of every S(y): ⟨x, y⟩ ≥ 0 = |x|/2 would hold for every output, so the decoder could never single it out.
+
+## Theorem A: threshold readout still needs m·log₂ m bits
+
+**Statement.** Let m ≥ 2. The probability that some network of size at most B reads correctly is at most 2^B·m^(−m). So if that probability is at least 1/2, then B ≥ m·log₂ m − 1.
+
+**Proof.**
+
+1. Fix one network. Its outputs y₁, …, yₘ depend only on the network and the fixed input code, not on the random output code.
+2. The network reads correctly exactly when every column c′*{π(k)} lies in Tₖ. Indeed, reading correctly means c′*{π(k)} is captured by yₖ, and every other column c′ⱼ is not captured by yₖ. Grouping these conditions by column, column c′\_{π(k)} must be captured by yₖ and by no other output, which is the definition of Tₖ. If some column is zero, it is in no S(y) by definition, so the network fails and that column lies in no Tₖ; both sides agree.
+3. The columns are independent, so P(this network reads correctly) = μ(T₁)·μ(T₂)·…·μ(Tₘ).
+4. The sets T₁, …, Tₘ are pairwise disjoint, because a column in Tₖ is captured by no output other than yₖ. So μ(T₁) + … + μ(Tₘ) ≤ 1.
+5. By the AM–GM inequality, the product in step 3 is at most ((μ(T₁) + … + μ(Tₘ))/m)^m ≤ m^(−m).
+6. By the union bound over the at most 2^B networks of size at most B, P(some network reads correctly) ≤ 2^B·m^(−m).
+7. If this is at least 1/2, then 2^B ≥ m^m/2, so B ≥ m·log₂ m − 1. ∎
+
+With square layers of width n and a constant number of layers, B is at most a constant times n², so n is at least a constant times √(m·log m). This matches the Adler–Shavit lower bound.
+
+## Theorem B: outputs that make every μ(Tₖ) large
+
+**Statement.** Let m ≥ 2, let L = pd with p < 1, and let q = ⌊d/3⌋. Assume
+
+- (C1) L ≥ 13,
+- (C2) q² ≥ m,
+- (C3) d ≥ 30,
+- (C4) d ≥ 8(L+1)²,
+- (C5) d³ ≥ 8m(L+1)³.
+
+Let τ be a most likely value of |x| for a random column x. Then there are outputs y₁, …, yₘ with nonnegative integer entries such that, for every k,
+
+```latex
+\mu(T_k) \ge \frac{1}{2(d+1)}\left(\frac{\tau-2}{d}\right)^3
+```
+
+Since τ ≥ 12 (step 1), this is at least 11³/(2(d+1)d³).
+
+**Proof.**
+
+1. **The common count τ.** |x| takes d+1 values, so the most likely one has P(|x| = τ) ≥ 1/(d+1). For k < d, P(|x| = k+1)/P(|x| = k) = (d−k)p/((k+1)(1−p)), which is at least 1 exactly when k+1 ≤ (d+1)p. So a most likely value satisfies (d+1)p − 1 ≤ τ ≤ (d+1)p, that is L + p − 1 ≤ τ ≤ L + p. With (C1), 12 ≤ τ ≤ L+1, and τ < d by (C4).
+2. **The weight.** Let w = ⌈τ/6⌉. Then 3w ≥ τ/2. Also 2w ≤ 2(τ/6 + 5/6) = τ/3 + 5/3, which is less than τ/2 because τ > 10. So 3w ≥ τ/2 > 2w.
+3. **The triples.** Label the positions 0, …, 3q−1 as pairs (a, i) with 0 ≤ a < q and i ∈ {0, 1, 2}; position i·q + a stands for (a, i). For 0 ≤ a, b < q let P\_{a,b} = {(a,0), (b,1), ((a+b) mod q, 2)}. Any two points of P\_{a,b} determine a and b: the first two give them directly; (a,0) and (c,2) give b = c − a mod q; (b,1) and (c,2) give a = c − b mod q. So two different triples share at most one point. There are q² ≥ m triples by (C2); choose any m of them as P₁, …, Pₘ. Each point lies in exactly q of the q² triples.
+4. **The outputs.** Let yₖ = w on the three positions of Pₖ and 0 elsewhere. For a column x with |x| = τ, ⟨x, yₖ⟩ = w·|x ∩ Pₖ|. By step 2 this is at least τ/2 exactly when |x ∩ Pₖ| = 3. So such a column is captured by yₖ exactly when it contains all of Pₖ.
+5. **Columns with τ ones.** Given |x| = τ, the set of positions of the ones is uniformly random among all τ-element subsets, because the entries are independent with the same p. For a fixed set U of r positions, P(U ⊆ x given |x| = τ) = (τ)ᵣ/(d)ᵣ.
+6. **The union bound.** Given |x| = τ, by step 4, x ∈ Tₖ exactly when x contains Pₖ and contains no other chosen triple. Another chosen triple meets Pₖ in at most one point (step 3). At most 3(q−1) of them meet Pₖ in exactly one point (q−1 others through each of its 3 points), and then the two triples cover 5 positions; at most m are disjoint from Pₖ, covering 6 positions. So
+
+```latex
+P(T_k \mid |x|=\tau) \ge \frac{(\tau)_3}{(d)_3}\left(1 - e_1 - e_2\right),\quad e_1 = \frac{3(q-1)(\tau-3)(\tau-4)}{(d-3)(d-4)},\quad e_2 = \frac{m(\tau-3)(\tau-4)(\tau-5)}{(d-3)(d-4)(d-5)}
+```
+
+7. **The error terms are at most 1/4 each.** 3(q−1) ≤ d. For d ≥ 14, (d−4)² ≥ d²/2, so e₁ ≤ dτ²/(d−4)² ≤ 2τ²/d ≤ 2(L+1)²/d ≤ 1/4 by (C4). For d ≥ 25, (d−5)³ ≥ d³/2, so e₂ ≤ mτ³/(d−5)³ ≤ 2m(L+1)³/d³ ≤ 1/4 by (C5). Both size conditions hold by (C3).
+8. **Conclusion.** So P(Tₖ given |x| = τ) ≥ ½·(τ)₃/(d)₃ ≥ ½·((τ−2)/d)³, using (τ−i)/(d−i) ≥ (τ−2)/d for i ≤ 2. Finally μ(Tₖ) ≥ P(|x| = τ)·P(Tₖ given |x| = τ) ≥ (1/(d+1))·½·((τ−2)/d)³. ∎
+
+## What Theorem B says about the counting method
+
+The counting method cannot prove more than about 4·log₂ d bits per feature under threshold readout. Here is why, stated precisely.
+
+The counting method bounds P(some network reads correctly) by 2^B times the largest value that μ(T₁)·…·μ(Tₘ) can take for a single network. By Theorem B, outputs exist for which this product is at least
+
+```latex
+\left(\frac{(\tau-2)^3}{2(d+1)d^3}\right)^m
+```
+
+So the best conclusion the method can reach is B ≥ m·log₂(2(d+1)d³/(τ−2)³) − 1. Since τ − 2 ≥ 11, this is at most m·(log₂(2(d+1)) + 3·log₂(d/11)), which is less than 4m·log₂ d. At the widths that matter, d is about √(m·log m), so this is about 2m·log₂ m: the same order as Theorem A.
+
+**What this does not say:**
+
+- It does not say a small network exists. The outputs in Theorem B are vectors; whether a network of width O(√(m log m)) can produce outputs like them from the input code is not addressed.
+- It does not rule out a lower bound proved by a method other than counting.
+- It says nothing about codes with fewer than 13 ones per feature on average, or about code lengths that fail (C2)–(C5).
+
+## Comparison with exact writing
+
+Under exact writing, counting forces an extra factor of log(d/L) per feature; under threshold readout it cannot.
+
+- **Exact writing (Theorem 3(c) and Corollary 4 of the paper, in Lean).** One fixed network writes one determined column, and a column with s ones has probability at most p^s. This gives about (L/2)·log₂(1/p) bits per feature. With L = a·log₂ m and d near √(m log m), that is about (a/4)·log₂ m·log₂ m, which forces width √m·log m.
+- **Signed codes (new file Signed.lean, in Lean, local branch only).** The same bound holds for any entry law where zero has probability 1−q and each nonzero value has probability at most r. For ±1 codes (q = p, r = p/2) the bound is at least as strong as for 0/1 codes, and Corollary 4’s width bound √m·log m carries over with the same constant, for any fixed injective output format. So random signs do not help when the output must be written exactly.
+- **Threshold readout (Theorems A and B here, on paper and in Lean).** About log₂ m to 4·log₂ d bits per feature, so counting stops at width √(m·log m).
+
+## Numerical checks
+
+Every check of Theorem B passed at four sizes. These checks catch mistakes; they are not the proof.
+
+At each size the script confirmed that (C1)–(C5) hold, that 3w ≥ τ/2 > 2w, that all 3m position pairs of the triples are distinct (so no two triples share two points), that capture equals containing the whole triple in 3,000 random tests, and that P(|x| = τ) ≥ 1/(d+1). It then measured, by simulation over 4,000 columns, the chance that no other chosen triple lies inside a column containing Pₖ, and compared it with the bound 1 − e₁ − e₂ from step 6.
+
+| d | m | L | τ | Bound 1 − e₁ − e₂ | Simulated | Bits per feature | log₂ m |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 3,000 | 100,000 | 13 | 13 | 0.967 | 0.984 | 28.5 | 16.6 |
+| 3,000 | 1,000,000 | 13 | 13 | 0.943 | 0.947 | 28.5 | 19.9 |
+| 6,000 | 1,000,000 | 20 | 20 | 0.936 | 0.959 | 29.6 | 19.9 |
+| 12,000 | 4,000,000 | 13 | 13 | 0.991 | 0.994 | 34.5 | 21.9 |
+
+An earlier, superseded construction with random sets of positions (dense codes only, at least 24·ln(16m) ones per feature) was also checked against exact binomial and hypergeometric sums at 8 sizes from m = 2 to m = 2²⁰; every inequality held. Theorem B replaces it because it covers sparse codes and gives a better constant.
+
+## Status and open questions
+
+Theorems A and B are proved on paper and in Lean; the Lean kernel accepts both, using only the three standard axioms (propext, Classical.choice, Quot.sound).
+
+| Item | Status |
+| --- | --- |
+| Theorem A (threshold readout needs m·log₂ m − 1 bits) | Lean: thresholdA, thresholdA\_bits in Threshold.lean. Holds for every capture rule and every fixed readout map, not only the threshold rule |
+| Theorem B (triple construction, L ≥ 13) | Lean: thresholdB in ThresholdB.lean, with the binomial mode (mode\_exists) and the abstract form (tripleB\_abstract) |
+| Signed-code exact-writing bound | Lean: corollary4\_signed in Signed.lean |
+| Where | Local branch research/signed-codes of superposition-gap, commits 7284a9d to a55c03b; not pushed |
+| Checks | All 23 Lean files rebuilt from scratch; leanchecker replay accepted; no sorry |
+
+**Open questions:**
+
+- Can a real network reach width O(√(m log m)) with a random output code and threshold readout? This is the next research step; a literature check comes first.
+- Codes with fewer than 13 ones per feature on average are not covered by Theorem B.
+- Parked: the exact constant for the counting method, between log₂ m (proved floor) and about 4·log₂ d (proved ceiling) bits per feature, is not settled. It changes the width bound by at most a factor of √2.
+
+Adler and Shavit’s arXiv v3 (Section 3.2) remarks, without proof, that the residual noise is the obstruction to width below √m·log m. Any future version of the superposition paper should cite that remark.
