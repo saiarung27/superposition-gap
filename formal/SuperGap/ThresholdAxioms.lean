@@ -1,4 +1,4 @@
-import SuperGap.SignedThresholdMain
+import SuperGap.SharpNeg
 #print axioms SuperGap.thresholdA
 #print axioms SuperGap.thresholdA_bits
 #print axioms SuperGap.tripleB_abstract
@@ -18,3 +18,17 @@ import SuperGap.SignedThresholdMain
 #print axioms SuperGap.decodeS_correct
 #print axioms SuperGap.meet_code_law
 #print axioms SuperGap.thresholdCS_main
+#print axioms SuperGap.decodeD
+#print axioms SuperGap.thresholdD_main
+#print axioms SuperGap.netD_youtD
+#print axioms SuperGap.netD_mem_nets
+#print axioms SuperGap.zero_pattern_fails
+#print axioms SuperGap.Pr_no_zero
+#print axioms SuperGap.thresholdD_upper
+#print axioms SuperGap.thresholdD_limit
+#print axioms SuperGap.thresholdC_limit
+#print axioms SuperGap.thresholdCS_limit
+#print axioms SuperGap.sparse_fails
+#print axioms SuperGap.thresholdCS_upper
+#print axioms SuperGap.thresholdCS_upper_net
+#print axioms SuperGap.sparseS_fails

@@ -1,6 +1,11 @@
 # Theorem D: the exact threshold for Neural Permutation under threshold readout
 
-Status: proof on paper (below). Not yet in Lean.
+Status: proved on paper (below) and in Lean, including the limit. The Lean statements are
+`thresholdD_limit` (what the network achieves) and `thresholdD_upper` (nothing can do better) in
+`formal/SuperGap/SharpLimit.lean`. No expert has reviewed the proof yet.
+
+The Lean version uses slightly different constants (r₀ = r₁ = 2v + 2, r = 3, s = 1600(v + 1),
+K = ⌈5(v + 1) ln m⌉, n = ⌈√(4·10⁶ (v + 1)³ m ln m)⌉). The argument is the same.
 
 ## Plain summary
 
@@ -136,7 +141,8 @@ constants.
 - ±1 output codes: not covered at the boundary. A short ±1 pattern with few +1 entries would need
   large weights on its positions, and those weights can then push a long wrong pattern over
   threshold. Theorem C covers ±1 codes for L ≥ a ln m with a > 2.
-- Lean: not yet. The Lean files cover Theorem C.
+- Lean: yes, the whole theorem with its limit, for 0/1 codes. `thresholdC_limit` and
+  `thresholdCS_limit` in `SignedLimit.lean` do the same for Theorem C, for 0/1 and ±1 codes.
 - The constants are very large (for v = 1, s = 3201). So the statement is about the limit m → ∞,
   like the bounds of Adler and Shavit. At practical sizes the simulation in
   `threshold-upper-bound.md` is the relevant check.

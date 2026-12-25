@@ -10,7 +10,10 @@ Status:
   O(n² + n log M) bits.
 - The kernel replay (leanchecker) accepts it; it uses only propext, Classical.choice and
   Quot.sound; there is no sorry.
-- What remains on paper is elementary arithmetic, listed in "What is checked where".
+- `thresholdC_limit` (`SignedLimit.lean`) proves the limit: the failure probability tends to 0 for
+  every density between a·ln m (a > 1) and (ln m)². `sparse_fails` (`SharpNeg.lean`) proves that
+  below a·ln m with a < 1 everything fails. Nothing in Theorem C is left on paper only.
+- The Lean limit uses the explicit constants listed in `sharp-threshold.md`.
 
 ## Plain summary
 
@@ -145,7 +148,7 @@ and average over the output code.
 
 **Step 6.** Failure lies in the union of the complements, so the sum bounds it. ∎
 
-**Tail bounds and the limit (paper; the moment bounds are in Lean).**
+**Tail bounds and the limit (in Lean: `SharpEst.lean`, `thresholdC_limit`).**
 - `lower_tail` and `moment_le_exp` with λ = ε give, since ℓ − 1 < εL,
   P(Bin(n,p) < ℓ) ≤ e^{L(ε−1)}·ε^{−εL} = exp(−L(1 − ε + ε ln ε)) ≤ m^{−a(1−ε+ε ln ε)}.
 - `upper_tail` with λ = β gives, since u + 1 > βL,
@@ -174,7 +177,8 @@ and average over the output code.
 | E4 for the cyclic rule | Lean: `firstS` lemmas, `sum_offsets_le`, `load_tail` |
 | Total failure probability ≤ the five terms | Lean: `thresholdC_main` |
 | The network is a `Net` (the model of Theorem A) of depth 2 and width 2n, computing exactly this map, with at most 12n(2n+1) + 8n·log₂ M bits | Lean: `netC_yout`, `netC_mem_nets` |
-| Turning the tail sums into powers of m; the limit; existence of w; offsets with at most ⌈m/n⌉ features each; necessity of a > 1 | Paper only (elementary, above) |
+| Tail sums as powers of m, the limit, existence of w, offsets | Lean: `SharpEst.lean`, `exists_off`, `thresholdC_limit` |
+| Necessity of a > 1 | Lean: `sparse_fails` |
 
 ## What this does and does not show
 
@@ -182,7 +186,7 @@ and average over the output code.
   their kind of input and output codes and any fixed sparsity v. The extra factor comes only
   from exact writing (Theorem 3(c) and Corollary 4 of the paper).
 - It covers every density L ≥ a ln m with a > 1. Below (1 − η) ln m the problem cannot be solved
-  at all. The window L = (1 + o(1)) ln m is not covered.
+  at all. The window L = (1 + o(1)) ln m is settled by Theorem D (`sharp-threshold.md`).
 - Chaining. The output lights s positions of the next code, not the whole pattern. A following
   layer would need its input in some code it can use. Feeding these s-position outputs into a
   second associative memory directly needs about log m/log log m positions per feature to keep
@@ -248,13 +252,14 @@ probability at least 1/2 forces m·log₂ m ≤ B + 1.
 ⟨c′ⱼ, y⟩ ≤ 0, so it can never be read (it would need at least one nonzero entry and
 2⟨c′ⱼ, y⟩ ≥ that number). If L ≤ (2 − η) ln m, some column has no +1 entry with probability
 tending to 1, by the same computation as the zero-pattern argument with p/2 in place of p. So
-then no network of any size solves the problem.
+then no network of any size solves the problem. In Lean: `thresholdCS_upper_net` (any ReLU
+network succeeds with probability at most (1 − (1 − p/2)ⁿ)^m) and `sparseS_fails`.
 
 The window L = (2 + o(1)) ln m is not covered. A model whose last layer may output negative
 values could use the −1 entries too; that variant is not treated here.
 
 **Answer to "do random ±1 codes reach the lower bound?"**
-- Under threshold readout: yes, for L ≥ a ln m with a > 2 (Lean, up to the elementary limit).
+- Under threshold readout: yes, for L ≥ a ln m with a > 2 (Lean: `thresholdCS_limit`).
   But plain 0/1 codes already do, for a > 1. The signs are not what closes the gap; the
   readout is.
 - Under exact writing: no. `corollary4_signed` gives width at least γ√m·log₂ m for ±1 codes
