@@ -202,4 +202,274 @@ lemma good_card_ge (P : κ → Finset δ) (τ : ℕ) (k : κ) (hτ : 6 ≤ τ)
   linarith
 
 end Part2
+
+section Part3
+/-! Part 3: binomial-coefficient ratios and the error terms (steps 6–8 of the proof). -/
+
+lemma choose3_cast (n : ℕ) (h : 3 ≤ n) :
+    (n.choose 3 : ℝ) = n * (n - 1) * (n - 2) / 6 := by
+  have h1 := Nat.descFactorial_eq_factorial_mul_choose n 3
+  have h2 : n.descFactorial 3 = (n - 2) * ((n - 1) * (n * 1)) := by
+    simp [Nat.descFactorial_succ]
+  rw [h2] at h1
+  have h3 : (((n - 2) * ((n - 1) * (n * 1)) : ℕ) : ℝ) = ((Nat.factorial 3 * n.choose 3 : ℕ) : ℝ) := by
+    rw [h1]
+  push_cast [Nat.cast_sub (by omega : 2 ≤ n), Nat.cast_sub (by omega : 1 ≤ n)] at h3
+  simp [Nat.factorial] at h3
+  linarith
+
+lemma choose2_cast (n : ℕ) : (n.choose 2 : ℝ) = n * (n - 1) / 2 := Nat.cast_choose_two ℝ n
+
+/-- `C(d-3, τ-3) · d(d-1)(d-2) = C(d, τ) · τ(τ-1)(τ-2)`. -/
+lemma ratio3 {d τ : ℕ} (h3 : 3 ≤ τ) (hτd : τ ≤ d) :
+    ((d - 3).choose (τ - 3) : ℝ) * (d * (d - 1) * (d - 2))
+      = (d.choose τ : ℝ) * (τ * (τ - 1) * (τ - 2)) := by
+  have h := Nat.choose_mul (n := d) (k := τ) (s := 3) h3
+  have hc : ((d.choose τ * τ.choose 3 : ℕ) : ℝ) = ((d.choose 3 * (d - 3).choose (τ - 3) : ℕ) : ℝ) := by
+    rw [h]
+  push_cast at hc
+  rw [choose3_cast τ h3, choose3_cast d (h3.trans hτd)] at hc
+  linarith
+
+/-- `C(d-5, τ-5) · (d-3)(d-4) = C(d-3, τ-3) · (τ-3)(τ-4)`. -/
+lemma ratio5 {d τ : ℕ} (h5 : 5 ≤ τ) (hτd : τ ≤ d) :
+    ((d - 5).choose (τ - 5) : ℝ) * ((d - 3) * (d - 4))
+      = ((d - 3).choose (τ - 3) : ℝ) * ((τ - 3) * (τ - 4)) := by
+  have h := Nat.choose_mul (n := d - 3) (k := τ - 3) (s := 2) (by omega)
+  rw [show d - 3 - 2 = d - 5 by omega, show τ - 3 - 2 = τ - 5 by omega] at h
+  have hc : (((d - 3).choose (τ - 3) * (τ - 3).choose 2 : ℕ) : ℝ)
+      = (((d - 3).choose 2 * (d - 5).choose (τ - 5) : ℕ) : ℝ) := by rw [h]
+  push_cast at hc
+  rw [choose2_cast, choose2_cast] at hc
+  push_cast [Nat.cast_sub (by omega : 3 ≤ τ), Nat.cast_sub (by omega : 3 ≤ d)] at hc
+  linarith
+
+/-- `C(d-6, τ-6) · (d-3)(d-4)(d-5) = C(d-3, τ-3) · (τ-3)(τ-4)(τ-5)`. -/
+lemma ratio6 {d τ : ℕ} (h6 : 6 ≤ τ) (hτd : τ ≤ d) :
+    ((d - 6).choose (τ - 6) : ℝ) * ((d - 3) * (d - 4) * (d - 5))
+      = ((d - 3).choose (τ - 3) : ℝ) * ((τ - 3) * (τ - 4) * (τ - 5)) := by
+  have h := Nat.choose_mul (n := d - 3) (k := τ - 3) (s := 3) (by omega)
+  rw [show d - 3 - 3 = d - 6 by omega, show τ - 3 - 3 = τ - 6 by omega] at h
+  have hc : (((d - 3).choose (τ - 3) * (τ - 3).choose 3 : ℕ) : ℝ)
+      = (((d - 3).choose 3 * (d - 6).choose (τ - 6) : ℕ) : ℝ) := by rw [h]
+  push_cast at hc
+  rw [choose3_cast (τ - 3) (by omega), choose3_cast (d - 3) (by omega)] at hc
+  push_cast [Nat.cast_sub (by omega : 3 ≤ τ), Nat.cast_sub (by omega : 3 ≤ d)] at hc
+  linarith
+
+/-- Step 7: both error terms are at most `1/4`. -/
+lemma err1 {A D T : ℝ} (hA0 : 0 ≤ A) (hAd : A ≤ D) (hT : 11 ≤ T) (hD : 25 ≤ D)
+    (hC4 : 8 * T ^ 2 ≤ D) : A * ((T - 3) * (T - 4)) ≤ (1 / 4) * ((D - 3) * (D - 4)) := by
+  have h1 : (T - 3) * (T - 4) ≤ T ^ 2 := by nlinarith
+  have h2 : A * ((T - 3) * (T - 4)) ≤ D * T ^ 2 :=
+    mul_le_mul hAd h1 (by nlinarith) (by linarith)
+  have h3 : D * T ^ 2 ≤ D ^ 2 / 8 := by nlinarith
+  nlinarith
+
+lemma err2 {m D T : ℝ} (hm0 : 0 ≤ m) (hT : 11 ≤ T) (hD : 25 ≤ D)
+    (hC5 : 8 * m * T ^ 3 ≤ D ^ 3) :
+    m * ((T - 3) * (T - 4) * (T - 5)) ≤ (1 / 4) * ((D - 3) * (D - 4) * (D - 5)) := by
+  have h1 : (T - 3) * (T - 4) * (T - 5) ≤ T ^ 3 := by nlinarith
+  have h2 : m * ((T - 3) * (T - 4) * (T - 5)) ≤ m * T ^ 3 := mul_le_mul_of_nonneg_left h1 hm0
+  have h3 : D ^ 3 ≤ 2 * ((D - 3) * (D - 4) * (D - 5)) := by
+    nlinarith [mul_nonneg (by linarith : (0:ℝ) ≤ D - 25) (by linarith : (0:ℝ) ≤ D - 25),
+      mul_nonneg (mul_nonneg (by linarith : (0:ℝ) ≤ D - 25) (by linarith : (0:ℝ) ≤ D - 25))
+        (by linarith : (0:ℝ) ≤ D - 25)]
+  nlinarith
+
+/-- Step 8: `τ(τ-1)(τ-2) d³ ≥ (τ-2)³ d(d-1)(d-2)`. -/
+lemma falling_ge {D T : ℝ} (hT : 2 ≤ T) (hTD : T ≤ D) :
+    (T - 2) ^ 3 * (D * (D - 1) * (D - 2)) ≤ T * (T - 1) * (T - 2) * D ^ 3 := by
+  have a : T * D ≥ (T - 2) * (D - 2) := by nlinarith
+  have b : (T - 1) * D ≥ (T - 2) * (D - 1) := by nlinarith
+  have hab : (T - 2) * (D - 2) * ((T - 2) * (D - 1)) ≤ T * D * ((T - 1) * D) :=
+    mul_le_mul a b (by nlinarith) (by nlinarith)
+  have hc : 0 ≤ (T - 2) * D := by nlinarith
+  have := mul_le_mul_of_nonneg_left hab hc
+  nlinarith
+
+end Part3
+
+section Part4
+variable {κ δ : Type*} [Fintype κ] [DecidableEq κ] [Fintype δ] [DecidableEq δ]
+
+/-- **Theorem B, abstract form.** For any family of triples with pairwise intersections of size at
+most 1, each meeting at most `d` others, and any `τ ≥ 11` with `8τ² ≤ d` and `8mτ³ ≤ d³`
+(`d ≥ 25`), the outputs `w · 1_{P k}` with `w = ⌈τ/6⌉` give, for every `k`,
+`muT k ≥ ½ ((τ-2)/d)³ · C(d,τ) p^τ (1-p)^(d-τ)`. -/
+theorem tripleB_abstract (P : κ → Finset δ) (hP : ∀ l, (P l).card = 3)
+    (hint : ∀ k l, l ≠ k → (P l ∩ P k).card ≤ 1) (hmeet : ∀ k, meets P k ≤ Fintype.card δ)
+    {τ : ℕ} (hτ : 11 ≤ τ) (hd : 25 ≤ Fintype.card δ) (hC4 : 8 * τ ^ 2 ≤ Fintype.card δ)
+    (hC5 : 8 * Fintype.card κ * τ ^ 3 ≤ Fintype.card δ ^ 3)
+    {p : ℝ} (h0 : 0 ≤ p) (h1 : p ≤ 1) (k : κ) :
+    (1 / 2) * (((τ : ℝ) - 2) / Fintype.card δ) ^ 3
+        * ((Fintype.card δ).choose τ * (p ^ τ * (1 - p) ^ (Fintype.card δ - τ)))
+      ≤ muT p thr (yv P (((τ + 5) / 6 : ℕ) : ℤ)) k := by
+  set d := Fintype.card δ with hdd
+  set m := Fintype.card κ
+  have hw1 : (τ : ℤ) ≤ 6 * (((τ + 5) / 6 : ℕ) : ℤ) := by
+    have : τ ≤ 6 * ((τ + 5) / 6) := by omega
+    exact_mod_cast this
+  have hw2 : 4 * (((τ + 5) / 6 : ℕ) : ℤ) < τ := by
+    have : 4 * ((τ + 5) / 6) < τ := by omega
+    exact_mod_cast this
+  have hτd : τ ≤ d := by nlinarith
+  set c : ℝ := p ^ τ * (1 - p) ^ (d - τ)
+  have hc : 0 ≤ c := mul_nonneg (pow_nonneg h0 _) (pow_nonneg (by linarith) _)
+  have hmu := muT_ge_good h0 h1 P k hP hw1 hw2 (by omega)
+  have hG := good_card_ge P τ k (by omega) hP (fun l hl => hint k l hl)
+  set C3 : ℝ := ((d - 3).choose (τ - 3) : ℝ)
+  set C5 : ℝ := ((d - 5).choose (τ - 5) : ℝ)
+  set C6 : ℝ := ((d - 6).choose (τ - 6) : ℝ)
+  set Cd : ℝ := (d.choose τ : ℝ)
+  have hAd : (meets P k : ℝ) ≤ d := by exact_mod_cast hmeet k
+  set A : ℝ := (meets P k : ℝ)
+  have T11 : (11 : ℝ) ≤ τ := by exact_mod_cast hτ
+  have D25 : (25 : ℝ) ≤ d := by exact_mod_cast hd
+  have hC3 : 0 ≤ C3 := by positivity
+  have hC4' : 8 * (τ : ℝ) ^ 2 ≤ d := by exact_mod_cast hC4
+  have hC5' : 8 * (m : ℝ) * (τ : ℝ) ^ 3 ≤ (d : ℝ) ^ 3 := by exact_mod_cast hC5
+  -- A·C5 ≤ C3/4
+  have hAC5 : A * C5 ≤ C3 / 4 := by
+    have e := err1 (A := A) (by positivity) hAd T11 D25 hC4'
+    have r := ratio5 (d := d) (τ := τ) (by omega) hτd
+    have hpos : (0 : ℝ) < ((d : ℝ) - 3) * ((d : ℝ) - 4) := by nlinarith
+    have : A * C5 * (((d : ℝ) - 3) * ((d : ℝ) - 4)) ≤ C3 / 4 * (((d : ℝ) - 3) * ((d : ℝ) - 4)) := by
+      calc A * C5 * (((d : ℝ) - 3) * ((d : ℝ) - 4)) = C3 * (A * (((τ : ℝ) - 3) * ((τ : ℝ) - 4))) := by
+            rw [mul_assoc, r]; ring
+        _ ≤ C3 * ((1 / 4) * (((d : ℝ) - 3) * ((d : ℝ) - 4))) := mul_le_mul_of_nonneg_left e hC3
+        _ = C3 / 4 * (((d : ℝ) - 3) * ((d : ℝ) - 4)) := by ring
+    exact le_of_mul_le_mul_right this hpos
+  have hmC6 : (m : ℝ) * C6 ≤ C3 / 4 := by
+    have e := err2 (m := (m : ℝ)) (by positivity) T11 D25 hC5'
+    have r := ratio6 (d := d) (τ := τ) (by omega) hτd
+    have hpos : (0 : ℝ) < ((d : ℝ) - 3) * ((d : ℝ) - 4) * ((d : ℝ) - 5) := by
+      have : (0 : ℝ) < (d : ℝ) - 5 := by linarith
+      have : (0 : ℝ) < ((d : ℝ) - 3) * ((d : ℝ) - 4) := by nlinarith
+      positivity
+    have : (m : ℝ) * C6 * (((d : ℝ) - 3) * ((d : ℝ) - 4) * ((d : ℝ) - 5))
+        ≤ C3 / 4 * (((d : ℝ) - 3) * ((d : ℝ) - 4) * ((d : ℝ) - 5)) := by
+      calc (m : ℝ) * C6 * (((d : ℝ) - 3) * ((d : ℝ) - 4) * ((d : ℝ) - 5))
+          = C3 * ((m : ℝ) * (((τ : ℝ) - 3) * ((τ : ℝ) - 4) * ((τ : ℝ) - 5))) := by
+            rw [mul_assoc, r]; ring
+        _ ≤ C3 * ((1 / 4) * (((d : ℝ) - 3) * ((d : ℝ) - 4) * ((d : ℝ) - 5))) :=
+            mul_le_mul_of_nonneg_left e hC3
+        _ = C3 / 4 * (((d : ℝ) - 3) * ((d : ℝ) - 4) * ((d : ℝ) - 5)) := by ring
+    exact le_of_mul_le_mul_right this hpos
+  have hgood : C3 / 2 ≤ ((good P τ k).card : ℝ) := by linarith
+  -- C3 ≥ Cd ((τ-2)/d)³
+  have hC3ge : Cd * (((τ : ℝ) - 2) / d) ^ 3 ≤ C3 := by
+    have r := ratio3 (d := d) (τ := τ) (by omega) hτd
+    have f := falling_ge (D := (d : ℝ)) (T := (τ : ℝ)) (by linarith) (by exact_mod_cast hτd)
+    have hD : (0 : ℝ) < d := by linarith
+    have hpos : (0 : ℝ) < (d : ℝ) * ((d : ℝ) - 1) * ((d : ℝ) - 2) := by
+      have : (0 : ℝ) < (d : ℝ) - 2 := by linarith
+      have : (0 : ℝ) < (d : ℝ) - 1 := by linarith
+      positivity
+    rw [div_pow, ← mul_div_assoc, div_le_iff₀ (by positivity)]
+    have hCd : 0 ≤ Cd := by positivity
+    have key : Cd * ((τ : ℝ) - 2) ^ 3 * ((d : ℝ) * ((d : ℝ) - 1) * ((d : ℝ) - 2))
+        ≤ C3 * (d : ℝ) ^ 3 * ((d : ℝ) * ((d : ℝ) - 1) * ((d : ℝ) - 2)) := by
+      calc Cd * ((τ : ℝ) - 2) ^ 3 * ((d : ℝ) * ((d : ℝ) - 1) * ((d : ℝ) - 2))
+          = Cd * (((τ : ℝ) - 2) ^ 3 * ((d : ℝ) * ((d : ℝ) - 1) * ((d : ℝ) - 2))) := by ring
+        _ ≤ Cd * ((τ : ℝ) * ((τ : ℝ) - 1) * ((τ : ℝ) - 2) * (d : ℝ) ^ 3) :=
+            mul_le_mul_of_nonneg_left f hCd
+        _ = C3 * (d : ℝ) ^ 3 * ((d : ℝ) * ((d : ℝ) - 1) * ((d : ℝ) - 2)) := by
+            rw [show Cd * ((τ : ℝ) * ((τ : ℝ) - 1) * ((τ : ℝ) - 2) * (d : ℝ) ^ 3)
+              = Cd * ((τ : ℝ) * ((τ : ℝ) - 1) * ((τ : ℝ) - 2)) * (d : ℝ) ^ 3 by ring, ← r]; ring
+    exact le_of_mul_le_mul_right key hpos
+  calc (1 / 2) * (((τ : ℝ) - 2) / d) ^ 3 * (Cd * c)
+      = c * ((Cd * (((τ : ℝ) - 2) / d) ^ 3) / 2) := by ring
+    _ ≤ c * (C3 / 2) := mul_le_mul_of_nonneg_left (by linarith) hc
+    _ ≤ c * (good P τ k).card := mul_le_mul_of_nonneg_left hgood hc
+    _ ≤ muT p thr (yv P (((τ + 5) / 6 : ℕ) : ℤ)) k := hmu
+
+end Part4
+
+section Part5
+/-! Part 5: the triple system `{(a,0), (b,1), (a+b mod q, 2)}`. -/
+variable {κ δ : Type*} [Fintype κ] [DecidableEq κ] [Fintype δ] [DecidableEq δ]
+variable {q : ℕ} [NeZero q]
+
+/-- Coordinate `i` of the pair `(a, b)`: `a`, `b`, or `a + b` (mod `q`). -/
+def coord (i : Fin 3) (u : Fin q × Fin q) : Fin q := ![u.1, u.2, u.1 + u.2] i
+
+/-- Any two coordinates determine the pair. -/
+lemma coord_det {i j : Fin 3} (hij : i ≠ j) {u v : Fin q × Fin q}
+    (hi : coord i u = coord i v) (hj : coord j u = coord j v) : u = v := by
+  obtain ⟨u1, u2⟩ := u; obtain ⟨v1, v2⟩ := v
+  fin_cases i <;> fin_cases j <;> simp [coord] at hi hj hij ⊢
+  · exact ⟨hi, hj⟩
+  · exact ⟨hi, by rw [hi] at hj; exact add_left_cancel hj⟩
+  · exact ⟨hj, hi⟩
+  · exact ⟨by rw [hi] at hj; exact add_right_cancel hj, hi⟩
+  · exact ⟨hj, by rw [hj] at hi; exact add_left_cancel hi⟩
+  · exact ⟨by rw [hj] at hi; exact add_right_cancel hi, hj⟩
+
+/-- The triple of feature `k`, through an injective placement `e` of the `3q` points. -/
+def triple (e : Fin 3 × Fin q → δ) (f : κ → Fin q × Fin q) (k : κ) : Finset δ :=
+  univ.image fun i : Fin 3 => e (i, coord i (f k))
+
+lemma triple_card {e : Fin 3 × Fin q → δ} (he : Function.Injective e) (f : κ → Fin q × Fin q)
+    (k : κ) : (triple e f k).card = 3 := by
+  unfold triple
+  rw [card_image_of_injective _ (fun i j h => (Prod.ext_iff.mp (he h)).1)]
+  simp
+
+lemma mem_triple {e : Fin 3 × Fin q → δ} {f : κ → Fin q × Fin q} {k : κ} {x : δ} :
+    x ∈ triple e f k ↔ ∃ i, e (i, coord i (f k)) = x := by
+  simp [triple]
+
+lemma triple_inter {e : Fin 3 × Fin q → δ} (he : Function.Injective e) {f : κ → Fin q × Fin q}
+    (hf : Function.Injective f) (k l : κ) (hlk : l ≠ k) :
+    (triple e f l ∩ triple e f k).card ≤ 1 := by
+  refine card_le_one.mpr fun x hx y hy => ?_
+  rw [mem_inter, mem_triple, mem_triple] at hx hy
+  obtain ⟨⟨i, hi⟩, ⟨i', hi'⟩⟩ := hx
+  obtain ⟨⟨j, hj⟩, ⟨j', hj'⟩⟩ := hy
+  have e1 := he (hi.trans hi'.symm); have e2 := he (hj.trans hj'.symm)
+  simp only [Prod.mk.injEq] at e1 e2
+  obtain ⟨rfl, c1⟩ := e1; obtain ⟨rfl, c2⟩ := e2
+  by_cases hij : i = j
+  · subst hij; rw [← hi, ← hj]
+  · exact absurd (hf (coord_det hij c1 c2)) hlk
+
+lemma meets_triple_le {e : Fin 3 × Fin q → δ} (he : Function.Injective e)
+    {f : κ → Fin q × Fin q} (hf : Function.Injective f) (k : κ) :
+    meets (triple e f) k ≤ 3 * (q - 1) := by
+  classical
+  unfold meets
+  have hsub : ((univ.erase k).filter fun l => (triple e f l ∩ triple e f k).Nonempty)
+      ⊆ univ.biUnion fun i : Fin 3 =>
+          (univ.erase k).filter fun l => coord i (f l) = coord i (f k) := by
+    intro l hl
+    simp only [mem_filter, mem_erase, mem_univ, and_true] at hl
+    obtain ⟨hlk, x, hx⟩ := hl
+    rw [mem_inter, mem_triple, mem_triple] at hx
+    obtain ⟨⟨i, hi⟩, ⟨i', hi'⟩⟩ := hx
+    have e1 := he (hi.trans hi'.symm)
+    simp only [Prod.mk.injEq] at e1
+    obtain ⟨rfl, c⟩ := e1
+    simp only [mem_biUnion, mem_univ, true_and, mem_filter, mem_erase, and_true]
+    exact ⟨i, hlk, c⟩
+  have hone : ∀ i : Fin 3,
+      ((univ.erase k).filter fun l => coord i (f l) = coord i (f k)).card ≤ q - 1 := by
+    intro i
+    have hne : i + 1 ≠ i := by fin_cases i <;> decide
+    have hq : (univ.erase (coord (i + 1) (f k))).card = q - 1 := by
+      rw [card_erase_of_mem (mem_univ _), card_univ, Fintype.card_fin]
+    rw [← hq]
+    refine card_le_card_of_injOn (fun l => coord (i + 1) (f l)) (fun l hl => ?_)
+      (fun l hl l' hl' h => ?_)
+    · simp only [mem_coe, mem_filter, mem_erase, mem_univ, and_true] at hl ⊢
+      exact fun h => hl.1 (hf (coord_det hne.symm hl.2 h))
+    · simp only [mem_coe, mem_filter, mem_erase, mem_univ, and_true] at hl hl'
+      exact hf (coord_det hne.symm (hl.2.trans hl'.2.symm) h)
+  calc _ ≤ _ := card_le_card hsub
+    _ ≤ ∑ i : Fin 3, ((univ.erase k).filter fun l => coord i (f l) = coord i (f k)).card :=
+        card_biUnion_le
+    _ ≤ ∑ _i : Fin 3, (q - 1) := sum_le_sum fun i _ => hone i
+    _ = 3 * (q - 1) := by simp
+
+end Part5
 end SuperGap
