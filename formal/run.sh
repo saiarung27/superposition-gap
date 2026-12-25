@@ -9,3 +9,4 @@ P="$(cd "$MATHLIB" && lake env printenv LEAN_PATH)"
 cd "$HERE"
 [ $# -gt 0 ] || set -- Count Gates Decode Random Lower Dict Main Circuit Build Size Hash Stage DictNet Designed And Cor Signed SignedAxioms Threshold ThresholdB ThresholdC ThresholdProb ThresholdCLoad ThresholdCMain ThresholdCNet SignedThreshold SignedThresholdMain SharpDecode SharpProb SharpMain SharpNet SharpEst SharpLimit SignedLimit SharpNeg ThresholdAxioms Final Axioms
 for f in "$@"; do LEAN_PATH="$P:$OUT" lean -o "$OUT/SuperGap/$f.olean" "SuperGap/$f.lean"; echo "$f ok"; done
+[ -f "$OUT/SuperGap/SharpNeg.olean" ] && LEAN_PATH="$P:$OUT" lean SuperGap.lean && echo "root import ok"

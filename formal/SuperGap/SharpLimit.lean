@@ -24,7 +24,7 @@ variable {n : ℕ} {κ : Type*} [Fintype κ] [DecidableEq κ]
 the threshold readout of its first `n` outputs is exactly `π(A)`. -/
 def ReadsAll (π : Equiv.Perm κ) (v : ℕ) (c h : κ → Fin n → Bool) (N : Net 2 (n + n)) : Prop :=
   ∀ A : Finset κ, A.card ≤ v → ∀ j,
-    thr (fun i => N.eval (inp h A) (Fin.castAdd n i)) (c j) ↔ j ∈ A.image π
+    thr (fun i => N.eval (inpD h A) (Fin.castAdd n i)) (c j) ↔ j ∈ A.image π
 
 lemma Pr_const' (q : ℝ) (P : Prop) [Decidable P] :
     Pr q (fun _ : κ → Fin n → Bool => P) = if P then 1 else 0 := by
@@ -281,7 +281,7 @@ theorem limit_dense (v m n K : ℕ) (x p : ℝ) (hm : (m : ℝ) = Real.exp x)
     intro A hA' j
     have h1 := H A (mem_filter.mpr ⟨mem_univ _, hA'⟩) j
     have h2 : (fun i => (netD (Wm (UD tS (1600 * (v + 1)) off π c) fun k => supp (h k)) K
-        (wv (Fres tS c) (W : ℤ))).eval (inp h A) (Fin.castAdd n i))
+        (wv (Fres tS c) (W : ℤ))).eval (inpD h A) (Fin.castAdd n i))
         = youtD (Fres tS c) (UD tS (1600 * (v + 1)) off π c) (fun k => supp (h k)) K W A :=
       funext fun i => netD_youtD _ _ h K W (by positivity) A i
     rw [h2]; exact h1

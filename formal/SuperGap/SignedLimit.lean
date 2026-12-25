@@ -175,7 +175,7 @@ variable {n : ℕ} {κ : Type*} [Fintype κ] [DecidableEq κ]
 /-- The network `N` implements `π` for the ±1 code with nonzero pattern `c` and signs `g`. -/
 def ReadsAllS (π : Equiv.Perm κ) (v : ℕ) (c g h : κ → Fin n → Bool) (N : Net 2 (n + n)) : Prop :=
   ∀ A : Finset κ, A.card ≤ v → ∀ j,
-    thrS (fun i => N.eval (inp h A) (Fin.castAdd n i)) (c j) (g j) ↔ j ∈ A.image π
+    thrS (fun i => N.eval (inpD h A) (Fin.castAdd n i)) (c j) (g j) ↔ j ∈ A.image π
 
 /-- Probability over a random ±1 output code (pattern Bernoulli `p`, fair signs) and a random
 input code (Bernoulli `q`). -/
@@ -201,13 +201,13 @@ lemma Pr3_compl (p q : ℝ)
   rw [h3, h1]
 
 lemma inp_embed (U : κ → Finset (Fin n)) (h : κ → Fin n → Bool) (A : Finset κ) :
-    embedIn U (fun k => supp (h k)) A = inp h A := by
+    embedIn U (fun k => supp (h k)) A = inpD h A := by
   funext i
   induction i using Fin.addCases with
   | left b =>
-    simp only [embedIn, inp, Fin.addCases_left, xin]
+    simp only [embedIn, inpD, Fin.addCases_left, xin]
     exact sum_congr rfl fun k _ => by simp [supp]
-  | right b => simp only [embedIn, inp, Fin.addCases_right]
+  | right b => simp only [embedIn, inpD, Fin.addCases_right]
 end S
 
 /-- Too few `+1` entries. -/
@@ -443,7 +443,7 @@ theorem limitS_dense (v m n K : ℕ) (x p a : ℝ) (ha : 2 < a) (hm : (m : ℝ) 
     intro A hA' j
     have h1 := H A (mem_filter.mpr ⟨mem_univ _, hA'⟩) j
     have h2 : (fun i => (netC (Wm (Uc (1602 * (v + 1)) off π (meet c g)) fun k => supp (h k))
-        K (W : ℤ)).eval (inp h A) (Fin.castAdd n i))
+        K (W : ℤ)).eval (inpD h A) (Fin.castAdd n i))
         = yout (Uc (1602 * (v + 1)) off π (meet c g)) (fun k => supp (h k)) K W A :=
       funext fun i => by
         rw [← inp_embed (Uc (1602 * (v + 1)) off π (meet c g)) h A]

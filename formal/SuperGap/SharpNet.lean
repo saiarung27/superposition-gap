@@ -217,16 +217,16 @@ section BridgeD
 variable {n : ℕ} {κ : Type*} [Fintype κ] [DecidableEq κ]
 
 /-- Input of the network: the superposed input in the first half, zeros in the second. -/
-def inp (h : κ → Fin n → Bool) (A : Finset κ) : Fin (n + n) → ℤ :=
+def inpD (h : κ → Fin n → Bool) (A : Finset κ) : Fin (n + n) → ℤ :=
   Fin.addCases (fun b => ∑ k ∈ A, if h k b = true then 1 else 0) (fun _ => 0)
 
 theorem netD_youtD (Fs : Finset (Fin n)) (U : κ → Finset (Fin n)) (h : κ → Fin n → Bool)
     (K : ℕ) (w : ℤ) (hw : 0 ≤ w) (A : Finset κ) (j : Fin n) :
-    (netD (Wm U fun k => supp (h k)) K (wv Fs w)).eval (inp h A) (Fin.castAdd n j)
+    (netD (Wm U fun k => supp (h k)) K (wv Fs w)).eval (inpD h A) (Fin.castAdd n j)
       = youtD Fs U (fun k => supp (h k)) K w A j := by
-  rw [netD_eval _ K _ (fun i => by unfold wv; split_ifs <;> omega) (inp h A) j]
-  have : ∀ b, inp h A (Fin.castAdd n b) = xin (fun k => supp (h k)) A b := fun b => by
-    simp only [inp, Fin.addCases_left, xin]
+  rw [netD_eval _ K _ (fun i => by unfold wv; split_ifs <;> omega) (inpD h A) j]
+  have : ∀ b, inpD h A (Fin.castAdd n b) = xin (fun k => supp (h k)) A b := fun b => by
+    simp only [inpD, Fin.addCases_left, xin]
     exact sum_congr rfl fun k _ => by simp [supp]
   simp only [this, youtD, aval]
 
