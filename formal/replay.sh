@@ -1,5 +1,5 @@
 #!/bin/bash
-# Export the main results of Theorems A to G, with everything they depend on, and check them again with the
+# Export the main results of Theorems A to H, with everything they depend on, and check them again with the
 # separate checker leanchecker. Run after `lake build`, in this directory.
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -17,3 +17,5 @@ for t in thresholdC_limit thresholdCS_limit thresholdD_limit thresholdD_upper sp
   check SgnLimit "$t"
 done
 for t in Edge.gates_sharp Edge.gates_upper; do check GateLimit "$t"; done
+for t in one_layer_width one_layer_width_limit one_layer_bits one_layer_fails two_steps stacking_two_layers \
+         two_layers_suffice least_depth_is_two; do check DepthMain "Depth.$t"; done

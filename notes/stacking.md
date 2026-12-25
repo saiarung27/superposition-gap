@@ -125,8 +125,8 @@ log₂(m!) − 1 = Ω(m log m) bits and width Ω(√(m log m)) at constant depth
   after each block is read correctly. Layers that compute ANDs are the subject of Theorem G (`gates.md`).
 - The first layer receives its input in the compact format, which is a fixed linear encoding of
   the features. Starting from an unrelated random input code is not part of the Lean statement.
-- A block has 24 ReLU layers, not one. The question whether one or two ReLU layers per step are
-  enough is open.
+- A block has 24 ReLU layers, not one. Theorem H (`depth.md`) shows that two ReLU layers per step are enough
+  with a slightly richer state, and that one is not.
 - The constants are very large (they contain the number of injective maps from s to vs places). The
   theorem is about the growth in m.
 - The active features are recovered explicitly inside each block, on a few neurons. So this shows what
