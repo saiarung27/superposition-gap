@@ -92,3 +92,10 @@
 'SuperGap.thresholdCS_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
 'SuperGap.thresholdCS_upper_net' depends on axioms: [propext, Classical.choice, Quot.sound]
 'SuperGap.sparseS_fails' depends on axioms: [propext, Classical.choice, Quot.sound]
+== SuperGap/TypicalAxioms.lean
+'SuperGap.Typ.fraction_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.Typ.most_permutations_fail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.Typ.chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.Typ.changing_formats' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.And2.and_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.And2.and_two_layers' depends on axioms: [propext, Classical.choice, Quot.sound]

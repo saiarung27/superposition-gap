@@ -44,4 +44,7 @@ echo "== Theorem G";  for t in Edge.gates_sharp Edge.gates_upper; do check GateL
 echo "== Theorem H"
 for t in one_layer_width one_layer_width_limit one_layer_bits one_layer_fails two_steps stacking_two_layers \
          two_layers_suffice least_depth_is_two; do check DepthMain Depth.$t; done
+echo "== Theorem I"
+for t in fraction_le most_permutations_fail chain changing_formats; do check TypicalMain Typ.$t; done
+echo "== Theorem J";  for t in and_step and_two_layers; do check AndMain And2.$t; done
 echo "all $N results accepted"

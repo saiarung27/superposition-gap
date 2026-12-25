@@ -13,7 +13,8 @@ FILES=(Count Gates Decode Random Lower Dict Main Circuit Build Size Hash Stage D
   Threshold ThresholdB ThresholdC ThresholdProb ThresholdCLoad ThresholdCMain ThresholdCNet SignedThreshold
   SignedThresholdMain SharpDecode SharpProb SharpMain SharpNet SharpEst SharpLimit SignedLimit SharpNeg ThresholdAxioms
   Final StackPar StackSem StackBlock StackLimit EdgeSem EdgeBlock EdgeLimit StackAxioms SgnDet SgnProb SgnNet SgnLimit
-  SgnAxioms GateBlock GateLimit GateAxioms DepthLower DepthBits DepthLimit DepthUpper DepthMain DepthAxioms Axioms)
+  SgnAxioms GateBlock GateLimit GateAxioms DepthLower DepthBits DepthLimit DepthUpper DepthMain DepthAxioms
+  TypicalCount TypicalStep TypicalMain AndUpper AndMain TypicalAxioms Axioms)
 ALL=1
 if [ $# -gt 0 ]; then FILES=("$@"); ALL=0; fi
 if [ $ALL = 1 ]; then

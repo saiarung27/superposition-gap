@@ -11,7 +11,7 @@ cd "$(dirname "$0")"
 D="${1:-logs/new}"; mkdir -p "$D"; D="$(cd "$D" && pwd)"
 ROOT="$(git rev-parse --show-toplevel)"; TOOLS="$(lean --print-prefix)"
 FAIL=0
-scrub() { sed -u -e "s#$ROOT#<repo>#g" -e "s#$TOOLS#<lean>#g" -e "s#$HOME#<home>#g"; }
+scrub() { sed -u -e "s#$ROOT#<repo>#g" -e "s#$TOOLS#<lean>#g" -e "s#$HOME#<home>#g" -e "s#/Users/[^/ ]*#<upstream>#g"; }
 step() { # log file, command as shown and run
   local log="$D/$1" t0 rc; shift; t0=$(date +%s)
   {

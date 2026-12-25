@@ -105,15 +105,15 @@ side is of order m λ² and the right side at most of order m λ ln λ, a contra
 
 ## What this does and does not say
 
-- (b) and (c) say that *some* permutation fails, for every format. They do not say that most permutations fail. For a format and one given random permutation,
-  as in the experiment in `programs/depth`, one layer at width O(√(m log m)) is neither achieved nor excluded.
-- The state must come back in the same format, exactly. If input and output may use different formats the argument does not apply.
+- (b) and (c) say that *some* permutation fails, for every format. Theorem I ([`depth-gaps.md`](depth-gaps.md)) shows that almost all permutations fail if every neuron
+  takes a bounded number of values.
+- The state must come back in the same format, exactly. Theorem I also covers noise, and formats that change from step to step.
 - The state is the vector of neurons after the ReLU (or another monotone activation). A step W₂·relu(W₁x + b), with a free linear map after the ReLU and no second
   ReLU, is not covered by (b) and (c).
-- With unlimited precision only (b) holds. Whether one layer with large weights can work at width O(√(m log m)) is open.
+- (c) limits the bits of the weights. Theorem I needs no such limit if every neuron takes a bounded number of values. For neurons with unlimited precision only (b) is known.
 - The state in (a) lists the active features in slots and holds their addresses. It depends on the order of the slots, not only on the set of active features as in
   Theorem E, and it is a lookup table, not a description of what trained networks do.
-- (a) is about maps of features (copies). ANDs (Theorem G) in two layers are not covered.
+- (a) is about maps of features (copies). Theorem J ([`depth-gaps.md`](depth-gaps.md)) does ANDs in two layers.
 
 ## Experiments (`programs/depth`)
 

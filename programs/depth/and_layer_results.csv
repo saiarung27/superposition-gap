@@ -1,0 +1,5 @@
+m,state_neurons,middle_neurons,widest_layer,max_abs_weight,max_abs_bias,stages,inputs,and_gates_fired,state_errors,set_errors,seconds
+1000,2092,3608,3608,1,9,6,600,90,0,0,4.1
+4096,5584,6996,6996,1,11,6,600,82,0,0,21.0
+16384,13252,13420,13420,1,12,6,400,57,0,0,66.8
+65536,29304,27324,29304,1,13,6,200,40,0,0,172.7
