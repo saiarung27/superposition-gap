@@ -1,0 +1,270 @@
+\PassOptionsToPackage{hyphens}{url}
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,enumitem}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}\newtheorem*{remark}{Remark}
+\newcommand{\R}{\mathrm{ReLU}}
+\newcommand{\Pb}{\mathbb{P}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\supp}{\mathrm{supp}}
+\title{How many layers does a step of computation\\ in superposition need?}
+\author{Sai Arun Gunuganti}
+\date{Draft, December 2026. Not peer reviewed.}
+\begin{document}
+\maketitle
+\begin{abstract}
+A network computes in superposition when it handles $m$ features with far fewer than $m$ neurons per layer. We ask how many ReLU layers one step of such a computation needs, where a step permutes the features or applies a layer of AND gates, and many steps follow each other. The answer depends on one condition. \emph{If the features must be back in one fixed format directly after the activation of every step}, two layers are enough at width $O(\sqrt{m\log m})$ with $O(1)$ bits per parameter, and one layer is not: for every integer format some permutation fails, and if every neuron takes a bounded number of values almost all permutations fail, also with noise. \emph{If a fixed linear map may follow the activation}, as in a transformer block, one layer per step is enough at width $O(\sqrt m)$ and the same total number of bits. One format serves almost every list of permutations, and every list of fewer than $5m$ permutations has a format of its own. Layers of AND gates behave in the same way as long as few gates share an input. All four theorems are checked in Lean~4. In small trained networks with one active feature we see a related difference: trained two-layer steps shrink small errors and can be repeated a hundred times, while trained one-layer steps, with or without a linear map of the same width after them, let errors grow. With two active features this difference disappears.
+\end{abstract}
+
+\section{Question and results}
+
+\paragraph{Steps and formats.} There are $m$ features and $n$ neurons. A \emph{format} is an injective map $\varphi$ from the features to vectors in $\mathbb R^n$, where $\varphi(j)$ is the state of the network when only feature $j$ is active. Let $\pi$ be a permutation of the features. A \emph{step} for $\pi$ takes $\varphi(j)$ to $\varphi(\pi(j))$ for every $j$. The result is in the same format, on the same neurons, so that the next step can start from it. A \emph{layer} is a map $x\mapsto\R(Wx+b)$. Bits are counted as in \cite{G}: in a network with integer weights an entry $0$ costs one bit, and $a\neq0$ costs $3+2\lfloor\log_2|a|\rfloor$ bits. The \emph{size} of a network is the sum over all entries.
+
+Adler and Shavit \cite{AS} study networks of constant depth for tasks of this kind and prove that most permutations need $\Omega(m\log m)$ bits. In an earlier note \cite{G} the width $\Theta(\sqrt{m\log m})$ was reached with $O(1)$ bits per parameter, without care for the number of layers. The Lean files that accompany this note contain a version that can be repeated any number of times, with $24$ layers per step. Here the number of layers is the question.
+
+\begin{theorem}[Two layers suffice, one does not]\label{thm:two}
+\begin{enumerate}[label=(\alph*),nosep]
+\item There is a constant $C$ such that for every $m\ge2$ there are a width $n\le C\sqrt{m\log_2m}$ and an integer format $\varphi$ for which every permutation has a step of two layers, with weights at most $4$, biases at most $n$ and at most $24n^2$ bits.
+\item Let $16n\le m$ and let $\varphi$ be any real format. Fix a monotone activation for each unit. Suppose every permutation has a step of one layer with real weights and these activations. Then $m\ln\frac m{2n}<n^2$.
+\item Let $\varphi$ be an integer format, $16n\le m$, let $B\ge1$ be an integer and $\lambda=\log_2(m/n)\ge4eB$. Suppose every permutation has a step of one ReLU layer with integer weights and at most $Bn^2$ bits. Then $3m\lambda\ln\frac m{2n}<32\,Bn^2\ln\frac\lambda{4B}$.
+\end{enumerate}
+Consequently, for all constants $B,C$ and all large $m$, no integer format on $n\le C\sqrt{m\log_2m}$ neurons gives every permutation a one-layer step with at most $Bn^2$ bits. At this width and with $O(1)$ bits per parameter the least number of layers is exactly two.
+\end{theorem}
+
+Part (a) also holds for up to $v$ active features, for fixed $v$, and for all maps of the features, not only permutations; see Section~\ref{sec:two}. Theorem~\ref{thm:two} says that \emph{some} permutation needs two layers. For neurons with a bounded number of values, almost all do. An integer format has \emph{range} $K$ if at every neuron any two of its values differ by at most $K$. A \emph{noisy} step from $\varphi$ to $\psi$ for $\pi$ is one layer with real weights and monotone activations such that, when random noise of a distribution that does not depend on $j$ is added to $\varphi(j)$, every neuron ends within $\frac12$ of $\psi(\pi(j))$ with probability more than $\frac12$, for every $j$. An exact step is the case of zero noise.
+
+\begin{theorem}[Typical permutations]\label{thm:typ}
+Let $\delta$ be the fraction of all permutations that have an exact or noisy one-layer step from $\varphi$ to $\varphi$.
+\begin{enumerate}[label=(\alph*),nosep]
+\item Let $\varphi$ have range $K\le m$ and let $m\ge120^{10}$. Then $\delta<2m^{-1/8}$ or
+\[\delta\,m(\ln m)^2\le256\,(\ln(2K+1)+3)^2\,n^2.\]
+\item For all $C$, $K$ and $\varepsilon>0$ and all large $m$: if $n\le C\sqrt{m\log_2m}$ and $\varphi$ has range $K$, then $\delta<\varepsilon$.
+\item Let $n\le C\sqrt{m\log_2m}$, let $\varphi_0,\dots,\varphi_T$ be formats of range $K$, and suppose that for every $t<T$ at least a fraction $\delta_0>0$ of all permutations has a one-layer step from $\varphi_t$ to $\varphi_{t+1}$. For fixed $C,K,\delta_0$ and large $m$, then $T\le\ln m/\ln\ln m$.
+\end{enumerate}
+\end{theorem}
+
+So a change of format from step to step does not help in long computations. The activation may be the identity, so a linear map alone cannot do the steps either.
+
+Now several features may be active. An \emph{assignment} $g$ puts the active features into $Q$ slots, each feature into one slot, and may leave slots empty. A \emph{layer of AND gates} is a list of gates; gate $k$ has inputs $j_0,\dots,j_r$, not necessarily distinct, and turns feature $k$ on if all its inputs are active. No two gates have the same list of inputs. A copy is a gate whose inputs are all equal, so a permutation is a layer of $m$ copies. Let $F$ be a bound on the number of gates of a layer that have the same first input. For permutations $F=1$.
+
+\begin{theorem}[AND gates in two layers]\label{thm:and}
+Fix $v$, $r$ and $F$. There is a constant $C$ such that for all large $m$ there are a width $n\le C\sqrt{m\log_2m}$ and an integer state for every assignment, from which the set of active features can be read, with the following property. For every list of layers of AND gates with bound $F$, one network with two ReLU layers for each layer of gates, weights at most $4$ and at most $24n^2$ bits for each layer of gates, applies them all without error, whenever at most $v$ features are active at every stage.
+\end{theorem}
+
+The last theorem removes the condition that the state itself is the output of the activation. Let $P$ be the least integer with $P^2\ge m$, so $P^2\le2m$.
+
+\begin{theorem}[One layer and a linear map]\label{thm:one}
+Fix $v\ge1$, $r\ge0$, $F\ge1$, and let $Q=v^{r+1}$ and $M=(2m)^{r+1}$. The states below consist of $2PQ$ numbers in $\{0,1\}$, from which the set of active features can be read. $R$ is a matrix with entries in $\{0,1,-2\}$ that does not depend on the step. ``Runs on $T$ layers'' means: there is a ReLU network of $T$ layers of $n$ units, with integer weights at most $(Q+6)M$, such that $R$ times its last layer is the state after all $T$ steps, for every assignment for which at most $v$ features are active at every stage. The input vector consists of zeros and copies of numbers of the first state.
+\begin{enumerate}[label=(\alph*),nosep]
+\item \emph{One format for almost all lists.} There is a format with $n=60\,Q2^QF\,P$ such that for any $T$ layers of AND gates with bound $F$, if the outputs of each layer are renamed by an independent uniform permutation, the list runs on $T$ layers with probability at least $1-\frac T{5m}$. In particular, all but a fraction $\frac T{5m}$ of the lists of $T$ permutations run on $T$ layers.
+\item \emph{Every list, twice the layers.} In the format of (a), with $r=0$ and $F=1$, every list of $T$ permutations runs on $2T$ layers.
+\item \emph{A format for every list.} For every list of $T$ layers of AND gates with bound $F$ and $FT<5m$ there is a format with $n=516\,Q2^QF\,P$ in which this list runs on $T$ layers. In particular this holds for every list of fewer than $5m$ permutations.
+\item \emph{Small errors vanish.} With four ReLUs in place of three in the construction, so at $\frac43$ of the width, the following holds for the steps of (a) and (c). If an error of absolute value at most $\varepsilon=\frac1{24QP}P^{-2(r+1)}$ is added to every number of the state before every step, the state after every step is still exact.
+\end{enumerate}
+\end{theorem}
+
+\paragraph{The same budget.} The networks of Theorem~\ref{thm:one} have $O(\sqrt m)$ units and $O(\log m)$ bits per weight, so $O(m\log m)$ bits per layer. Placed on $\Theta(\sqrt{m\log m})$ neurons, with zeros elsewhere, they have $O(1)$ bits per parameter on average. This is the budget of Theorem~\ref{thm:two}.
+
+\paragraph{No contradiction.} Theorems \ref{thm:two} and \ref{thm:typ} are about the vector after the activation. In Theorem~\ref{thm:one} that vector takes values up to order $M$ and depends on the step. Only its image under $R$ returns to the format. A step has the form $x\mapsto R\,\R(Bx+b)$, and in a stack the matrices $BR$ are the weights of an ordinary network with one layer per step. So ``two layers per step'' is a statement about a format that is fixed after each activation. It is not a statement about the depth of a whole network. Table~\ref{tab:sum} collects the answers.
+
+\begin{table}[h]\centering\small
+\begin{tabular}{p{0.37\linewidth}p{0.25\linewidth}p{0.29\linewidth}}\toprule
+What must return to the format & One layer per step & Two layers per step\\\midrule
+the vector after the activation & fails for some permutation; for almost all if values are bounded & enough for every permutation, and for AND gates with bounded $F$\\\addlinespace
+a fixed linear image of it & enough for almost every list in one format, and for every list of fewer than $5m$ in its own & enough for every permutation in one format\\\bottomrule
+\end{tabular}
+\caption{Answers at width $O(\sqrt{m\log m})$ with $O(1)$ bits per parameter on average, for a fixed number of active features.}\label{tab:sum}
+\end{table}
+
+\section{Proof of Theorem \ref{thm:two}}\label{sec:two}
+
+\paragraph{(a)} Write $j=q\alpha+\beta$ with $0\le\beta<q$ and $0\le\alpha<D$, where $D=\lceil\sqrt{8m\log_2m}\rceil$ and $q=\lfloor m/D\rfloor+1$. The state of $j$ has one lit neuron for $\alpha$ and one for $\beta$. Let $f$ be any map of the features. For every digit $t$ of the result, every $\beta'<q$ and every bit number $o$, the first layer has a neuron
+\[\R\Big(\sum_\alpha T(o,t,\alpha,\beta')\,x_\alpha+x'_{\beta'}-1\Big),\]
+where $T(o,t,\alpha,\beta')$ is bit $o$ of digit $t$ of $f(q\alpha+\beta')$. It is $1$ exactly if $\beta=\beta'$ and the bit is $1$. One more bit, always $1$, shows that a feature is present. This takes $O(q\log m)=O(\sqrt{m\log m})$ neurons. In the second layer, the neuron for value $k$ of digit $t$ adds the bits that are $1$ in $k$, subtracts those that are $0$ in $k$, both summed over $\beta'$, and subtracts the number of ones of $k$, where the extra bit is counted as a one. This is $1$ if the digit is $k$ and at most $0$ otherwise, since every wrong bit lowers the sum by one. With $v$ copies of the network, one for each slot, the same works for up to $v$ active features. An empty slot stays empty. The weights are $0$ and $\pm1$, the neurons that carry the state have biases of size $O(\log m)$, and the count of bits is direct. \qed
+
+\paragraph{(b)} \emph{1. Separation.} Fix a unit $i$ and a real $c$, and let $T=\{j:\varphi_i(j)>c\}$ and $u=|T|$. Let $X$ be any set of $u$ features, and choose a permutation $\pi$ with $\pi(X)=T$. In the step for $\pi$, unit $i$ has the output $\varphi_i(\pi(j))$, which is $>c$ for $j\in X$ and $\le c$ for $j\notin X$. The activation is monotone, so $w\cdot\varphi(j)>w\cdot\varphi(k)$ for all $j\in X$, $k\notin X$, where $w$ is row $i$ of the weights. So \emph{every} set of $u$ features can be cut off strictly by a linear form. Call such a number $u$ separable. If $u$ is separable, so is $m-u$.
+
+\emph{2. Radon.} Let $Y$ be a set of features whose points $\varphi(y)$ are affinely dependent, with $|Y|\le2u+1$ and $u+|Y|\le m$. Then $u$ is not separable. Indeed, by Radon's theorem \cite{Radon} $Y$ splits into two parts whose convex hulls meet. The smaller part has at most $u$ members. Extend it to a set $X$ of $u$ features that avoids the other part. No linear form is larger on all of $X$ than on all of the other part, because it has one value at the common point.
+
+\emph{3. Centres.} Any $n+2$ points in $\mathbb R^n$ are affinely dependent, so a separable $u$ has $2u<n+2$ or $2(m-u)<n+2$. Lower $c$ through the values of $\varphi_i$. The size of $\{\varphi_i>c\}$ starts below $\frac{n+2}2$, and where it first leaves that range it exceeds $m-\frac{n+2}2$. So there is a value $c_i$ with fewer than $\frac{n+2}2$ features above it and fewer than $\frac{n+2}2$ below it, and both numbers are separable.
+
+\emph{4. Supports.} Let $\supp(j)=\{i:\varphi_i(j)\ne c_i\}$ and $S=\sum_j|\supp(j)|$. This is the sum over $i$ of the two numbers of step 3. As $\varphi$ is injective, at most one support is empty, so $S\ge m-1$. Let $u$ be the largest of all these numbers. Then $u$ is separable, $2u\le n+1$ and $S\le2nu$.
+
+\emph{5. Few supports in a small set.} Let $W$ be a set of $2u-2$ units. If $2u$ features had their supports in $W$, their points would agree with $c$ outside $W$. They would lie in an affine space of dimension $2u-2$ and be dependent, against step 2. So at most $2u-1$ supports lie in $W$.
+
+\emph{6. Counting.} Let $a=\lfloor2S/m\rfloor\ge1$. More than $m/2$ features have $|\supp(j)|\le a$. Count the pairs $(j,W)$ with $|W|=w=2u-2$ and $\supp(j)\subseteq W$. With $\binom nw\binom wa=\binom na\binom{n-a}{w-a}$ this gives $\frac m2\binom wa<(w+1)\binom na$, hence $m(2u-1-a)^a<2(2u-1)n^a$. From $am\le2S\le4nu$ and $m\ge16n$ we get $2u-1-a\ge\frac38\cdot\frac{am}n$. With $2u-1\le n$,
+\begin{equation}\label{eq:star}
+\frac m{2n}<\Big(\frac{A}{a}\Big)^a,\qquad A=\frac83\cdot\frac{n^2}m.
+\end{equation}
+
+\emph{7. End.} The right side of \eqref{eq:star} is at most $e^{A/e}\le e^{n^2/m}$, since $\frac83<e$. Take logarithms. \qed
+
+\paragraph{(c)} Let $T_i$ be the larger of the two sets of unit $i$ in step 3, and $d_i=|T_i|$. Row $i$ of the weights determines $\pi^{-1}(T_i)$. Over all permutations this is equally often each of the $\binom m{d_i}$ sets, and at most $2^k$ rows have at most $k$ bits, since the binary code of the entries is prefix-free. So for at least half of the permutations row $i$ needs at least $\lfloor\log_2\binom m{d_i}\rfloor$ bits, and on average at least $\frac12\lfloor\log_2\binom m{d_i}\rfloor$ bits. Summing over $i$ gives $\sum_i\lfloor\log_2\binom m{d_i}\rfloor\le2Bn^2$. As $\binom md\ge(m/n)^d$ and $\lambda\ge4$, each term is at least $\frac34d_i\lambda$. With $S\le2\sum_id_i$ we get $\lambda S\le\frac{16}3Bn^2$, so $a\le4BA/\lambda$. For $x\le A/e$ the function $x\ln(A/x)$ increases, and $4B/\lambda\le1/e$, so \eqref{eq:star} gives $\ln\frac m{2n}<\frac{4BA}\lambda\ln\frac\lambda{4B}$, which is the claim. If $n\le C\sqrt{m\log_2m}$, then $\lambda\ge\frac14\log_2m$ for large $m$. The left side of the claim is of order $m\lambda^2$ and the right side at most of order $m\lambda\ln\lambda$, a contradiction. \qed
+
+\section{Proof of Theorem \ref{thm:typ}}
+
+Let $\varphi$ and $\psi$ be formats of range $K$.
+
+\emph{1. Chow's argument} \cite{Chow}. Call a set $X$ of features \emph{cut} if some linear form $w$ has $w\cdot\varphi(j)>w\cdot\varphi(k)$ for all $j\in X$, $k\notin X$. If $X$ is cut, $|X|=|Y|$ and $\sum_X\varphi=\sum_Y\varphi$, then $X=Y$. Otherwise $\sum_{X\setminus Y}w\cdot\varphi=\sum_{Y\setminus X}w\cdot\varphi$ with equally many terms on both sides, but every term on the left is larger than every term on the right.
+
+\emph{2. A step cuts sets.} Let $T=\{j:\psi_i(j)>c\}$ and $X=\pi^{-1}(T)$. Then $X$ is cut by row $i$ of the weights. For exact steps this is monotonicity. For noisy steps, let $j\in X$, $k\notin X$ and suppose $w\cdot\varphi(j)\le w\cdot\varphi(k)$. Then for every value of the noise the output for $j$ is at most the output for $k$. The targets differ by at least $1$ in the other direction, so the two events ``within $\frac12$ of the target'' exclude each other. Both have probability more than $\frac12$, a contradiction. The sets $\{\psi_i<c\}$ are treated in the same way with $-w$.
+
+\emph{3. Mass.} Let $c_i$ be a median of $\varphi_i$, let $a_\varphi(j)$ be the number of neurons with $\varphi_i(j)\ne c_i$, and $\mathrm{mass}(\varphi)=\sum_ja_\varphi(j)$.
+
+\emph{4. Few sums.} Consider cut sets $X$ of one size with $\sum_{j\in X}a_\varphi(j)\le M$. By step 1 they have different vectors $s=\sum_X(\varphi-c)$. Let $N_i$ be the number of $j\in X$ with $\varphi_i(j)\ne c_i$. Then $|s_i|\le KN_i$ and $\sum_iN_i\le M$. For $y>0$ and $t=y/(1+y)$ the number of such vectors is at most
+\[t^{-M}\Big(\sum_{a\ge0}(2Ka+1)t^a\Big)^n\le\Big(1+\frac1y\Big)^M\big((1+y)(1+2Ky)\big)^n .\]
+With $y=\sqrt{M/n}/(2K+1)$ if $M\le n$ and $y=\sqrt{M/n}$ if $M>n$ this is at most $\exp(L\sqrt{nM})$, where $L=\ln(2K+1)+3$.
+
+\emph{5. One threshold set.} Let $\mathcal P$ be the set of permutations with a step from $\varphi$ to $\psi$, with $|\mathcal P|\ge\delta\,m!$, and let $|T|=d\ge1$. The average of $\sum_{j\in X}a_\varphi(j)$ over all $\pi$ is $d\,\mathrm{mass}(\varphi)/m$. By Markov's inequality, for at least $\frac\delta2m!$ of the $\pi\in\mathcal P$ it is at most $M=2d\,\mathrm{mass}(\varphi)/(\delta m)$. Each $X$ comes from $d!\,(m-d)!$ permutations, so there are at least $\frac\delta2\binom md$ such $X$. By step 4,
+\[\ln\frac\delta2+\ln\binom md\le L\sqrt{\frac{2nd\,\mathrm{mass}(\varphi)}{\delta m}} .\]
+
+\emph{6. Small sets.} Without Markov's inequality, $|s_i|\le Km$ gives $\delta\binom md\le(2Km+1)^n$. As $d\le\frac m2$, $\binom md\ge(m/d)^d\ge2^d$. For $n\le m^{3/5}$ and $\delta\ge2m^{-1/8}$ this forces $d\le m^{3/4}$. So $\ln\binom md\ge d\Lambda$ with $\Lambda=\frac14\ln m$, and $\ln\frac2\delta\le\frac\Lambda2$.
+
+\emph{7. Sum over the neurons.} Steps 5 and 6 give $\delta m\Lambda^2d\le8L^2n\,\mathrm{mass}(\varphi)$. Add this over the $2n$ sets above and below the medians of $\psi$, whose sizes add up to $\mathrm{mass}(\psi)$:
+\begin{equation}\label{eq:mass}
+\delta m\Lambda^2\,\mathrm{mass}(\psi)\le16L^2n^2\,\mathrm{mass}(\varphi).
+\end{equation}
+
+\emph{8. End.} For (a) take $\psi=\varphi$. The mass is positive and cancels. For $n>m^{3/5}$ the claim is trivial. Part (b) follows, since $n^2\le C^2m\log_2m$. For (c), by \eqref{eq:mass} each step divides the mass by at least a constant times $\ln m$. At the start the mass is at most $nm$. At the end it is at least $m-1$, since at most one feature sits at all medians. \qed
+
+\section{Proof of Theorem \ref{thm:and}}
+
+\emph{State.} There are $v^{r+1}F$ slots. A slot with feature $j$ holds the one-hot digits of $j$ as in Section~\ref{sec:two}, one neuron for ``bit $\theta$ is $0$'' and one for ``bit $\theta$ is $1$'' for every bit $\theta$ of the digits, and one neuron for ``taken''. For the reading, the digits also contain $s=O(1)$ positions of a sparse code of the feature.
+
+\emph{Output slots.} An output slot is $\sigma=(t_0,\dots,t_r,c)$ with $t_i\in[v]$ and $c\in[F]$. For every pattern $o$ of at most $v$ taken slots fix an injective list $\mathrm{rk}_o$ of $v$ slots that contains $o$. Gate $k$ with inputs $j_0,\dots,j_r$ goes to the slot $\sigma$ in which $\mathrm{rk}_o(t_i)$ is the slot that holds $j_i$, and $k$ is number $c$ among the gates with first input $j_0$. So every active gate has exactly one slot, and different active gates have different slots.
+
+\emph{Layer 1.} For every $\sigma$, every pattern $o$, every second address digit $\beta$ and every table entry $\kappa$ there is one neuron, an AND of literals. It is $1$ if the taken slots are exactly $o$, the slot $\mathrm{rk}_o(t_0)$ holds some $j_0$ with second digit $\beta$, and table $T_\kappa$ has a $1$ at $j_0$. The entries $\kappa$ are ``gate number $c$ with first input $j_0$ exists''; ``it exists and bit $\theta$ of its output is $b$''; and ``it exists and bit $\theta$ of its input number $i$ is $b$'', where in the last case also the neuron ``$\theta=b$'' of slot $\mathrm{rk}_o(t_i)$ must be off. This last neuron is a \emph{mark}: input $i$ is not what the slot holds.
+
+\emph{Layer 2.} A neuron of the new state in slot $\sigma$ is decided by some bits of the output $k$. It adds $1$ for ``the gate exists'', adds the matching bits, subtracts all marks, and subtracts the number of bits that decide it. If the gate exists, there is no mark and all bits match, this is $1$. Otherwise it is at most $0$. There is no mark exactly if every input is where it should be, since different features differ in some bit.
+
+\emph{Width.} The first layer has $O(q\log m)$ neurons and the state $O(D+\log m)$, with constants that depend on $v$, $r$ and $F$. Both are $O(\sqrt{m\log m})$. \qed
+
+\section{Proof of Theorem \ref{thm:one}}
+
+\emph{State.} Give every feature $j$ two \emph{keys} $K_0(j),K_1(j)\in\{0,\dots,P-1\}$ that determine it. For every slot the state holds the one-hot vectors of the two keys of its feature, or zeros if the slot is empty. We first treat one active feature and a permutation $\pi$.
+
+\emph{1. One coordinate.} Consider one number $p$ of the new state, for example ``the first key of the new feature is $a$''. Let $X_p$ be the set of features that $\pi$ sends to a feature with this key. Then $|X_p|\le P$, and the number must be $1$ on $X_p$ and $0$ elsewhere.
+
+\emph{2. Tables.} Suppose that $X_p$ is shared out among $2\kappa$ tables, $\kappa$ for each of the two keys, such that a table for key $b$ contains at most one member of $X_p$ for every value of $K_b$. Let $\mathrm{code}(j)=K_0(j)P+K_1(j)$. For a table $\tau$ for key $b$ put
+\[y=\mathrm{code}(j)-\mathrm{code}\big(\tau(K_b(j))\big),\]
+where an empty entry of $\tau$ counts as a code larger than all others. Then $y$ is an integer, and it is $0$ exactly if $j$ is in the table. Both terms are \emph{linear} functions of the one-hot state, whatever the table is.
+
+\emph{3. Three ReLUs.} For integers $y$,
+\begin{equation}\label{eq:tent}
+\R(y+1)-2\,\R(y)+\R(y-1)=\begin{cases}1&y=0\\0&y\ne0.\end{cases}
+\end{equation}
+The sum of \eqref{eq:tent} over the tables is the wanted number. This takes $6\kappa$ units for each number of the state, and the weights $1,-2,1$ form the map $R$, which does not depend on $\pi$.
+
+\emph{4. When the tables exist.} By Hall's theorem \cite{Hall} they exist if for every set $A$ of keys (pairs of $b$ and a value) at most $\kappa|A|$ members of $X_p$ have both keys in $A$. Call the step \emph{good} if this holds for all $p$ and $A$.
+
+\emph{5. Almost all permutations are good.} Let $|A|=t$ and $z=\frac t{2P}\le1$. At most $\frac{t^2}4$ features have both keys in $A$. If more than $\kappa t$ of them are sent into the at most $P$ features with key $p$, some $s=\kappa t$ of them are. For a random $\pi$ the probability is at most
+\[\binom{\lfloor t^2/4\rfloor}{s}\Big(\frac Pm\Big)^s\le\Big(\frac{e\,t^2}{4s}\cdot\frac2P\Big)^s=\Big(\frac{ez}\kappa\Big)^{\kappa t}.\]
+There are $\binom{2P}t\le(e/z)^t$ sets $A$. For $\kappa=5$ the product is at most $(0.13\,z^4)^t\le0.13^t\,\frac{t^3}{8P^3}\le\frac{0.39^t}{8P^3}$. The sum over $t\ge1$ and over the $2P$ values of $p$ is at most $\frac{0.16}{P^2}\le\frac1{5m}$.
+
+\emph{6. Every fixed list has a good format.} Now fix $\pi$ and rename the features by a random permutation $\rho$ before the keys are read. We bound the number of $j$ for which $\rho(j)$ has both keys in $A$ and $\rho(\pi(j))$ has the key $p$. Those with $\pi(j)=j$ are at most $|A|$, since the key of $\rho(j)$ other than $p$ lies in $A$. If there are more than $43t$ in all, there are at least $42t$ with $\pi(j)\ne j$, and among these there is a set $S$ of $s=14t$ features with $S\cap\pi(S)=\emptyset$, because a maximal set of this kind contains at least a third of them. The $2s$ values of $\rho$ on $S\cup\pi(S)$ are then different points. As at most $P$ features have key $p$, we may assume $43t<P$, and then $4s\le m$. Summing over all sets $S$, the probability is at most
+\[\binom ms\frac{(t^2/4)^s\,P^s}{(m/2)^{2s}}\le\Big(\frac{e\,t^2P}{m\,s}\Big)^s\le\Big(\frac{4ez}{14}\Big)^{14t}.\]
+As in step 5, the sum over all $A$ and $p$ is at most $\frac1{5m}$. With fewer than $5m$ permutations some $\rho$ is good for all of them, with $\kappa=43$.
+
+\emph{7. Several slots and AND gates.} For every pattern $o$ of taken slots there is a copy of the units, switched off by a large negative term unless $o$ is the true pattern. The output slots are $(t_0,\dots,t_r)\in[v]^{r+1}$ as in the previous section, without the number $c$. The code of a list of inputs is $\sum_iP^{2i}\mathrm{code}(j_i)$, the unit compares it with the code of the inputs of the gate in the table, and the table is indexed by a key of $j_0$. If the table entry is $k$, then $y=0$ exactly if gate $k$ has the inputs that the slots hold. In step 5 the bound $\frac{t^2}4$ becomes $F\frac{t^2}4$ and $\kappa$ becomes $5F$. In step 6 the pairs (first input, output) of a layer are covered by $F$ permutations. If all of them are good with $\kappa=43$, the layer is good with $43F$. There are $FT<5m$ permutations in all.
+
+\emph{8. Stacks.} The weights of layer $t+1$ are $B_{t+1}R$, so $T$ good steps are $T$ layers followed by $R$. This proves (a) and (c). For (b), fewer than half of all permutations are not good, so every permutation is a product of two good ones.
+
+\emph{9. Errors.} The function $2\,\R(y+\frac34)-2\,\R(y+\frac14)-2\,\R(y-\frac14)+2\,\R(y-\frac34)$ is $1$ for $|y|\le\frac14$ and $0$ if $y$ is within $\frac14$ of any other integer. A unit reads $2PQ$ numbers with weights at most $3P^{2(r+1)}$, so errors of size $\varepsilon$ move $y$ by at most $\frac14$. \qed
+
+\section{Small trained networks}\label{sec:train}
+
+The constructions are lookup tables. They show what is possible, not what training finds. We trained single steps in a toy setting: $m$ features with learned format vectors of $n$ numbers and length about $1$, trained together with four permutations. Then the format is frozen and only the weights of a step are trained, for two new random permutations, with noise of size $0.3$ on the input and a penalty on the distance to the exact format. The two new steps are then applied in random order, one after the other, without any repair in between. We compare three kinds of steps: \emph{one}, $x\mapsto\R(Wx+b)$; \emph{map}, $x\mapsto A\,\R(Bx+b)+d$ with $n$ units; and \emph{two}, two ReLU layers of width $n$. ``Map'' and ``two'' have about the same number of weights, ``one'' has about half as many.
+
+\begin{table}[h]\centering\small
+\begin{tabular}{rrccc@{\qquad}ccc}\toprule
+&&\multicolumn{3}{c}{features read correctly, \%}&\multicolumn{3}{c}{growth of a tiny error per step}\\
+$m$&$n$&one&map&two&one&map&two\\\midrule
+64&48&100 / 2 / 2&100 / 31 / 2&100 / 100 / 100&1.14, 1.14&1.01, 1.04&0.83, 0.80\\
+64&64&100 / 96 / 2&100 / 100 / 2&100 / 100 / 100&1.09, 1.08&1.09, 1.08&0.74, 0.70\\
+128&68&100 / 1 / 1&100 / 0 / 1&100 / 99 / 52&1.21, 1.24&1.22, 1.24&0.89, 0.89\\
+128&91&100 / 1 / 1&100 / 29 / 1&100 / 100 / 100&1.24, 1.22&1.06, 1.06&0.83, 0.84\\
+256&128&100 / 0 / 0&100 / 0 / 0&100 / 100 / 86&&&\\
+256&192&100 / 0 / 0&100 / 76 / 0&100 / 100 / 100&&&\\\bottomrule
+\end{tabular}
+\caption{One active feature. Left: after 1 / 10 / 100 steps, mean of three seeds ($m\le128$) or two seeds ($m=256$). Right: separate runs with two seeds each. A value below $1$ means that tiny errors die out.}\label{tab:train}
+\end{table}
+
+Table~\ref{tab:train} shows a selection of widths. In narrower networks every kind of step loses many features within ten steps. All three kinds learn single steps. At large enough width the two-layer steps last for $100$ steps, also with fewer neurons than features, and the others do not. The right part of the table shows why: in the trained two-layer steps tiny errors shrink, in the others they grow. This matches the theorems in one point. To return exactly to a fixed format is the work of the second layer in Theorem~\ref{thm:two}. It does not show that trained networks need two layers, and there are three reasons for caution.
+
+\emph{Existence is not search.} For $m=1024$ we fixed the format of Theorem~\ref{thm:one} and trained steps of the kind ``map'' with up to $768$ units (one seed). For $m=1000$, exact steps with $768$ units were built for $20$ random permutations. The trained steps read every feature correctly after one step, but nothing was left after ten. For $m=64$ in the same format, steps with $256$ units, four times the number of features, did last for $100$ steps.
+
+\emph{Two active features.} For $m=64$ and states that are sums of two format vectors, no kind of step lasted for $100$ steps, and two layers were not better than one.
+
+\emph{An earlier error.} In a first version of this study all kinds of steps failed after ten steps, and we concluded that training does not find steps that clean their state. The cause was units at the output that were off from the start and received no gradient. In the version reported here the ReLUs leak with slope $0.1$, which decreases to $0$ in the first half of the training. This change was made after the first result had been seen.
+
+\section{Checks}
+
+Theorems \ref{thm:two} to \ref{thm:one} have been checked in Lean~4 (version 4.38.0-rc2) with Mathlib, without \texttt{sorry} and with the standard axioms only. The proofs were also replayed with \texttt{leanchecker}. Table~\ref{tab:lean} gives the names of the statements. Some points of the text are not in Lean as written: the remark on the budget, which combines the bound \texttt{Res.size\_le} with a count of zeros by hand; the factor $\frac43$ in Theorem~\ref{thm:one}(d), where Lean has the number of units, $16\,Q2^Q\kappa P$ in place of $12\,Q2^Q\kappa P$; and all comparisons with other papers. Part (d) is proved there for all steps that are good in the sense of the proof, and that the steps of (a) and (c) are good is proved separately. In Theorem~\ref{thm:and} the Lean statement is about the reading of a random code by the threshold rule of \cite{AS}. The programs, the Lean files and the complete logs are at \url{https://github.com/saiarung27/superposition-gap}, branch \texttt{research/signed-codes}.
+
+\begin{table}[h]\centering\small
+\begin{tabular}{ll}\toprule
+Statement & Name in Lean (namespace \texttt{SuperGap})\\\midrule
+Theorem \ref{thm:two}(a), (b), (c) & \texttt{Depth.two\_layers\_suffice}, \texttt{one\_layer\_width}, \texttt{one\_layer\_bits}\\
+Theorem \ref{thm:two}, last part & \texttt{Depth.one\_layer\_fails}, \texttt{least\_depth\_is\_two}\\
+Theorem \ref{thm:typ}(a), (b), (c) & \texttt{Typ.fraction\_le}, \texttt{most\_permutations\_fail}, \texttt{changing\_formats}\\
+Theorem \ref{thm:and} & \texttt{And2.and\_two\_layers}\\
+Theorem \ref{thm:one}(a), (b) & \texttt{Res.one\_hidden}, \texttt{one\_hidden\_perm}\\
+Theorem \ref{thm:one}(c), (d) & \texttt{Res.any\_list}, \texttt{any\_list\_and}, \texttt{clean\_step}, \texttt{clean\_stack}\\\bottomrule
+\end{tabular}
+\caption{Where the statements are in Lean.}\label{tab:lean}
+\end{table}
+
+We also built the networks and ran them. The two-layer network of Theorem~\ref{thm:two} was run for ten random permutations in a row, up to $m=2^{20}$, where its widest layer has $5028$ neurons for one active feature. The AND network of Theorem~\ref{thm:and} was run for six random layers of gates with two active features, up to $m=2^{16}$. The network of Theorem~\ref{thm:one} was run with one active feature up to $m=2^{20}$, where it has $24P=24{,}576$ ReLU units, and for AND gates up to $m=2^{14}$. No run had an error in any neuron of the state. In all these runs of Theorem~\ref{thm:one} two tables for each key were enough, in place of the $5$ and $43$ of the proof. The exception is a family of permutations that send small squares of keys into single keys: in the given format even four tables were not enough for $m=2^{14}$ and $2^{16}$, but after a random renaming two were, as part (c) says.
+
+\section{Limits and open questions}
+
+\begin{itemize}[nosep]
+\item \emph{One format for everything.} In the format of Theorem~\ref{thm:one}(a) some permutations have no tables. Is there a format of width $O(\sqrt m)$, or $O(\sqrt{m\log m})$, in which every permutation is one layer and a linear map?
+\item \emph{Errors of useful size.} The errors that Theorem~\ref{thm:one}(d) removes are tiny, of order $m^{-3/2}$ for permutations. In our runs errors ten times larger already caused wrong states. The networks of Theorems \ref{thm:two} and \ref{thm:and} have weights at most $4$. Can one layer and a linear map remove errors of constant size at width $\sqrt m$ up to logarithms?
+\item \emph{Many values per neuron.} Theorem~\ref{thm:typ} says nothing useful once a neuron has about $\sqrt{\log m}$ bits. For real states only Theorem~\ref{thm:two}(b) is known: some permutation fails.
+\item \emph{Gates.} The widths grow with $F$. The construction with $24$ layers has no such limit. NOT and OR are not treated.
+\item \emph{Slots.} For several active features the states depend on the slots, not only on the set of active features. A state that depends only on the set is known here only with $24$ layers.
+\item \emph{Constants.} The constants grow like $2^{Q}$ with the number $Q$ of slots. For one active feature the width of Theorem~\ref{thm:one}(a) is below $m$ only for $m$ above about $14{,}400$.
+\item \emph{Trained networks.} The experiments have at most $1024$ features, one to three seeds, one optimiser and one training length. We did not test a language model.
+\end{itemize}
+
+\section{Related work}
+
+Computation in superposition was modelled by H\"anni et al.\ \cite{HMVC} and by Adler and Shavit \cite{AS}, who name the noise that remains after a step as the obstacle to smaller networks.
+
+\emph{One hidden layer and a linear map.} That such a block can store arbitrary pairs is known. Dugan et al.\ \cite{Dugan} construct blocks that store $m$ facts with a number of parameters of the order $m\log m$, which matches the counting bound if the output vectors are well spread. Earlier constructions of this type are due to Bubeck et al.\ \cite{BELM} and Nichani, Lee and Bietti \cite{NLB}. In these works the output is read by its largest score. In \cite{Dugan} it is a code of about $\log m$ numbers that is spread out by a fixed matrix, and to give the exact output vector in $d$ dimensions costs of the order $dm$ parameters there. Theorem~\ref{thm:one} differs in that the output is exactly in the format of the input at width $O(\sqrt m)$, so that steps can be stacked with one layer each. Barnfield et al.\ \cite{Barn} show that a single linear map can do a random pairing if the largest score decides, with a sharp threshold $d^2\approx2m\ln m$. Such an output is not in the format either. By Theorem~\ref{thm:typ}, a linear map that returns exactly to a format of bounded range fails for almost all permutations at this width.
+
+\emph{Lookup tables and lower bounds.} Networks with two hidden layers and about $\sqrt N$ neurons that store $N$ values are due to Yun, Sra and Jadbabaie \cite{YSJ}; Theorem~\ref{thm:two}(a) is a table of this kind that writes its own format. Limits for one hidden layer go back to Baum \cite{Baum}. Our lower bounds use that the output must be in the format of the input. Brunck et al.\ \cite{BHRSY} prove that every ReLU network can be simulated exactly with two hidden layers. Their question is depth without regard to stacked steps or a fixed format. Classical associative memories with sparse patterns store of the order $n^2/\log^2n$ pairs with one layer of threshold units \cite{Will,Palm}. Theorem~\ref{thm:typ}(a) says that for a fixed format with a bounded number of values no choice of weights does better by more than a constant factor, for typical pairings.
+
+\emph{Error correction in language models.} Ferreira da Silva and Heimersheim \cite{FH} disturb the residual stream of several language models and find behaviour consistent with the correction of small errors in the directions of features. Janiak et al.\ \cite{Jan} describe stable regions in the residual stream. The growth factor in Table~\ref{tab:train} could be measured in such models, block by block.
+
+We found no earlier statement of Theorems \ref{thm:two}(b), (c), \ref{thm:typ}, \ref{thm:and} and \ref{thm:one}, but we cannot exclude that one exists.
+
+\section*{Use of AI}
+This work was AI-assisted. The theorems were checked in Lean. The author is responsible for the final version.
+
+\begin{thebibliography}{99}\small
+\bibitem{AS} M.~Adler and N.~Shavit, On the complexity of neural computation in superposition, arXiv:2409.15318v3, 2026.
+\bibitem{Barn} N.~Barnfield, J.~Kim, E.~Nichani, J.~D.~Lee and Y.~M.~Lu, Sharp capacity thresholds in linear associative memory: from top-1 retrieval to tail-average learning, arXiv:2605.05189v2, 2026.
+\bibitem{Baum} E.~B.~Baum, On the capabilities of multilayer perceptrons, J.~Complexity 4 (1988), 193--215.
+\bibitem{BHRSY} F.~Brunck, C.~Hertrich, K.~Ruess, J.~Stade and A.~Yehudayoff, Two ReLU layers is all you need, arXiv:2610.28587v2, 2026.
+\bibitem{BELM} S.~Bubeck, R.~Eldan, Y.~T.~Lee and D.~Mikulincer, Network size and weights size for memorization with two-layers neural networks, arXiv:2006.02855v2, 2020.
+\bibitem{Chow} C.~K.~Chow, On the characterization of threshold functions, Proc.\ 2nd Annual Symposium on Switching Circuit Theory and Logical Design, 1961, 34--38.
+\bibitem{Dugan} O.~Dugan, R.~Garcia, R.~Junkins, J.~Liu, D.~Zinsley, S.~Eyuboglu, A.~Rudra and C.~R\'e, Constructing efficient fact-storing MLPs for transformers, arXiv:2512.00207, 2025.
+\bibitem{FH} F.~Ferreira da Silva and S.~Heimersheim, Evidence consistent with feature-specific error correction in LLMs, arXiv:2606.24964v2, 2026.
+\bibitem{G} S.~A.~Gunuganti, The logarithmic gap for computation in superposition is the cost of the dictionary, preprint, 2026, \url{https://doi.org/10.5281/zenodo.25605982}.
+\bibitem{Hall} P.~Hall, On representatives of subsets, J.~London Math.\ Soc.\ 10 (1935), 26--30.
+\bibitem{HMVC} K.~H\"anni, J.~Mendel, D.~Vaintrob and L.~Chan, Mathematical models of computation in superposition, arXiv:2408.05451, 2024.
+\bibitem{Jan} J.~Janiak, J.~Karwowski, C.~S.~Mangat, G.~Giglemiani, N.~Petrova and S.~Heimersheim, Characterizing stable regions in the residual stream of LLMs, arXiv:2409.17113v4, 2024.
+\bibitem{NLB} E.~Nichani, J.~D.~Lee and A.~Bietti, Understanding factual recall in transformers via associative memories, arXiv:2412.06538, 2024.
+\bibitem{Palm} G.~Palm, On associative memory, Biol.\ Cybern.\ 36 (1980), 19--31.
+\bibitem{Radon} J.~Radon, Mengen konvexer K\"orper, die einen gemeinsamen Punkt enthalten, Math.\ Ann.\ 83 (1921), 113--115.
+\bibitem{Will} D.~J.~Willshaw, O.~P.~Buneman and H.~C.~Longuet-Higgins, Non-holographic associative memory, Nature 222 (1969), 960--962.
+\bibitem{YSJ} C.~Yun, S.~Sra and A.~Jadbabaie, Small ReLU networks are powerful memorizers: a tight analysis of memorization capacity, arXiv:1810.07770v3, 2019.
+\end{thebibliography}
+\end{document}

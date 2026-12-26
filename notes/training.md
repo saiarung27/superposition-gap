@@ -57,10 +57,10 @@ networks need two layers.
 
 ## Result 3: existence and search are different things
 
-`search_study.py` gives the network the format of Theorem K, in which an exact step with 24P ReLU units and a linear map exists for almost every permutation, and trains only the weights.
+`search_study.py` gives the network the format of Theorem K, and trains only the weights. In this format an exact step with a linear map and 24P ReLU units was found for every random permutation that `one_hidden.py` tried (the theorem proves it for 120P units and almost every permutation).
 
 - m = 64, noise 0.3: with 64 units most features are lost after ten steps, with 128 units 79% to 94% of the features survive 100 steps, with 192 units 98% to 100%, with 256 units all. So a linear-map step *can* become self-cleaning by training, but here with at least twice as many units as features.
-- m = 1,024, noise 0.3, one seed: with 256, 512 and 768 units (768 = 24P) single steps are read without error, but after ten steps nothing is left. The exact network has 768 units too. Longer training, other noise or another optimiser might find it; this was not tried.
+- m = 1,024, noise 0.3, one seed: with 256, 512 and 768 units (768 = 24P) single steps are read without error, but after ten steps nothing is left. For m = 1,000 exact steps with 768 units were built for 20 random permutations. Longer training, other noise or another optimiser might find it; this was not tried.
 - m = 64, without noise in training: single steps are almost exact (error 0.0003), yet no chain lasts 100 steps. Without noise nothing teaches the network to clean.
 
 ## Result 4: two active features

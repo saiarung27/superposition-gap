@@ -1,5 +1,5 @@
 """Is the failure about existence or about search? One active feature, step x -> A relu(B x + c) + d, state of 2P numbers, P = ceil(sqrt m).
-Format "keys": the two one-hot vectors of Theorem K. In it an exact step with 24P ReLU units exists for almost every permutation
+Format "keys": the two one-hot vectors of Theorem K. In it an exact step with 24P ReLU units was found for every random permutation tried
 (built and checked in one_hidden.py). Format "learned": learned together with 4 permutations, as in training_study.py.
 In both cases the weights of the step are then trained from scratch for 2 fresh random permutations, with h units and with input noise.
 usage: python3 search_study.py OUT.csv M[,M...] SEEDS H/P[,...] NOISE[,...] [FORMATS]
