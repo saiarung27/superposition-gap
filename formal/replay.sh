@@ -50,4 +50,7 @@ echo "== Theorem J";  for t in and_step and_two_layers; do check AndMain And2.$t
 echo "== Theorem K"
 for t in good_stack one_hidden one_hidden_perm good_ren any_list any_list_and size_le clean_step clean_stack; do
   check ResNoise Res.$t; done
+echo "== Theorems L and M"
+for t in exists_cert exists_good_keys one_layer_per_step two_layers_per_step one_layer_rotated; do check OneDense One.$t; done
+echo "== Theorem N";  for t in exact_removal_count exact_removal_bound; do check OneBound One.$t; done
 echo "all $N results accepted"

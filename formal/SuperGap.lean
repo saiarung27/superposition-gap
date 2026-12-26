@@ -7,3 +7,5 @@ import SuperGap.DepthMain
 import SuperGap.TypicalMain
 import SuperGap.AndMain
 import SuperGap.ResNoise
+import SuperGap.OneDense
+import SuperGap.OneBound

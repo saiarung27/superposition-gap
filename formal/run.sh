@@ -15,7 +15,8 @@ FILES=(Count Gates Decode Random Lower Dict Main Circuit Build Size Hash Stage D
   Final StackPar StackSem StackBlock StackLimit EdgeSem EdgeBlock EdgeLimit StackAxioms SgnDet SgnProb SgnNet SgnLimit
   SgnAxioms GateBlock GateLimit GateAxioms DepthLower DepthBits DepthLimit DepthUpper DepthMain DepthAxioms
   TypicalCount TypicalStep TypicalMain AndUpper AndMain TypicalAxioms
-  ResProb ResNet ResMain ResFinal ResAny ResNoise ResAxioms Axioms)
+  ResProb ResNet ResMain ResFinal ResAny ResNoise ResAxioms
+  OneCert OneProb OneStep OneMain OneClean OneDense OneLimit OneBound OneAxioms Axioms)
 ALL=1
 if [ $# -gt 0 ]; then FILES=("$@"); ALL=0; fi
 if [ $ALL = 1 ]; then
