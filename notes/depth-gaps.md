@@ -107,27 +107,14 @@ this is 1. In all other cases it is at most 0. There is no mark exactly if every
 - **Slots.** The state of Theorem J depends on the slots in which the active features sit, not only on the set. The reading depends only on the set.
 - **Gates.** In Theorem J a feature may be the first input of at most F gates of a layer, with F fixed. Theorem G has no such limit. NOT and OR are not covered.
 - **Constants.** The constant of Theorem J is astronomically large (about 2^Q). The network of `programs/depth/and_layer.py`, for v = 2 and F = 1, is wider than m up to m = 4096 and narrower at m = 16384.
-- **Trained networks.** The constructions are lookup tables. They show what is possible, not what training finds.
+- **Trained networks.** The constructions are lookup tables. They show what is possible, not what training finds. For toy networks see [`training.md`](training.md).
 
 ## Experiments (`programs/depth`)
 
 - `and_layer.py` builds the two integer matrices of Theorem J (fan-in 2, v = 2, F = 1, weights 0 and ±1) and runs six random layers of ANDs and copies in a row, for m = 1,000, 4,096, 16,384 and 65,536. All state neurons and all active sets were
   right in all 10,800 checks; AND gates fired 269 times. At m = 65,536 the widest layer has 29,304 neurons.
-- `trained.py` (toy, m = 256, one active feature): learns a format together with four permutations, freezes it, trains steps for four fresh permutations and applies them in a row. Share of features that end
-  nearest to the right format vector, mean of two seeds, chance is 0.4%:
-
-  | n | 1 layer: 1 step | 2 steps | 3 steps | 2 layers: 1 step | 2 steps | 3 steps |
-  |---|---|---|---|---|---|---|
-  | 24 | 12% | 1% | 0% | 58% | 2% | 0% |
-  | 32 | 30% | 1% | 0% | 93% | 8% | 1% |
-  | 48 | 57% | 4% | 1% | 97% | 47% | 9% |
-  | 64 | 70% | 12% | 1% | 98% | 63% | 24% |
-  | 96 | 83% | 36% | 6% | 100% | 84% | 52% |
-  | 128 | 92% | 52% | 13% | 100% | 97% | 79% |
-
-  Two layers do better at every width, and also with fewer weights in total (two layers at n = 64 against one at n = 96). But **no trained network survives ten steps**: all are at chance. Training did not find a step that
-  cleans its state, although exact two-layer steps exist for wide enough n. With a weaker pull to the exact format and less noise (`trained_results_weak_pull.csv`: weight 1 for 10, noise 0.1 for 0.3, 3,000 training steps for 6,000) two layers were better
-  for n ≤ 48, and one layer was as good or slightly better for n ≥ 96. One size of m, two seeds, one optimiser: this is a hint, not a result about trained networks.
+- `trained.py` (toy, m = 256) is a first try with trained networks. **Its conclusion was wrong.** It said that no trained network survives ten steps. The cause was units that were off from the start and could not learn. The corrected study is in
+  [`training.md`](training.md): with one active feature, trained two-layer steps clean their state and last for 100 steps at large enough width, while one-layer steps do not.
 
 ## Relation to earlier work
 

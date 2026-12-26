@@ -19,7 +19,7 @@ m features, at most v active, v fixed. P is the smallest whole number with P² �
 The active features sit in Q = v^(r+1) slots (Q = v for reshufflings). The *state* S(g) of a slot assignment g holds, for every slot, the two one-hot vectors of the keys of its feature, or zeros if
 the slot is empty: 2PQ numbers in {0, 1}. Feature j is active exactly if for some slot both numbers for j are 1.
 
-A step is x ↦ R · relu(Bx + c). R is the *same* matrix for all steps, with entries 0, 1, −2.
+A step is x ↦ R · relu(Bx + c). R is the *same* matrix for all steps, with entries 0, 1, −2. The input of the network is a vector E(g) in which every number is zero or a copy of a number of the state, with R·E(g) = S(g). So nothing is computed in advance (`Format.Ok`).
 
 ## Statements
 
@@ -91,6 +91,8 @@ The vector itself takes values up to about m and differs from layer to layer, si
   as a plain ReLU network with one layer per step (AND gates: m = 400 only).
 - The hard reshufflings show the limit of (a): in the given format no tables exist even with κ = 4 for m = 16,384 and 65,536. After a random renaming of the features κ = 2 is enough, as (b) says.
 - `one_hidden_noise.py` adds errors to the state before every step. At the size ε of (e) all states stay exact. At 10ε up to 5% of the states are wrong, at 100ε nearly all of them for reshufflings. So (e) is not far from what this network can take.
+
+Whether training finds such steps is a different question: see [`training.md`](training.md).
 
 ## Relation to earlier work
 

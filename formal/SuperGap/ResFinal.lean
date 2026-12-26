@@ -13,6 +13,13 @@ set_option linter.unusedSectionVars false
 lemma st_cases {m P Q : ℕ} (K : Bool → Fin m → Fin P) (g : Fin Q → Option (Fin m)) (x : V Q P) : st K g x = 0 ∨ st K g x = 1 := by
   unfold st; split_ifs <;> simp
 
+/-- Every number of the input vector is zero or a copy of a number of the state. -/
+lemma enc_copy {m P Q κ : ℕ} (K : Bool → Fin m → Fin P) (h : H Q P κ) :
+    (∀ g : Fin Q → Option (Fin m), enc K g h = 0) ∨ ∃ x, ∀ g : Fin Q → Option (Fin m), enc K g h = st K g x := by
+  by_cases hc : h.2.1.1 = ∅ ∧ h.2.1.2.1.val = 0 ∧ h.2.1.2.2 = false ∧ h.2.2 = 0
+  · exact .inr ⟨h.1, fun g => if_pos hc⟩
+  · exact .inl fun g => if_neg hc
+
 /-- How the state is read. -/
 lemma st_read {m P Q : ℕ} {K : Bool → Fin m → Fin P} (hK : ∀ j k, (∀ b, K b j = K b k) → j = k) (g : Fin Q → Option (Fin m)) (j : Fin m) :
     j ∈ active g ↔ ∃ s, ∀ b, st K g (s, b, K b j) = 1 := by
@@ -77,7 +84,8 @@ structure Format.Ok {m Q P n : ℕ} (f : Format m Q P n) : Prop where
   read : ∀ (g : Fin Q → Option (Fin m)) j, j ∈ active g ↔ ∃ s, ∀ b, st f.K g (s, b, f.K b j) = 1
   start : ∀ (g : Fin Q → Option (Fin m)) x, ∑ i, f.R x i * f.E g i = st f.K g x
   small : ∀ x i, |f.R x i| ≤ 2
-  bit : ∀ (g : Fin Q → Option (Fin m)) i, f.E g i = 0 ∨ f.E g i = 1
+  /-- every input number is constantly zero or a copy of one number of the state, so the input holds nothing else -/
+  copy : ∀ i, (∀ g : Fin Q → Option (Fin m), f.E g i = 0) ∨ ∃ x, ∀ g : Fin Q → Option (Fin m), f.E g i = st f.K g x
 
 theorem format_exists (r F v m : ℕ) (hF : 1 ≤ F) (hv : 1 ≤ v) (hm : 0 < m) : ∃ (P n : ℕ) (f : Format m (v ^ (r + 1)) P n),
     0 < P ∧ P ^ 2 ≤ 2 * m ∧ m ≤ P ^ 2 ∧ n = 60 * (v ^ (r + 1) * 2 ^ v ^ (r + 1)) * F * P ∧ f.Ok ∧
@@ -91,11 +99,7 @@ theorem format_exists (r F v m : ℕ) (hF : 1 ≤ F) (hv : 1 ≤ v) (hm : 0 < m)
   · exact fun g j => st_read hK g j
   · intro g x; rw [← rd_enc (κ := 5 * F) (by omega) K g x, ← Equiv.sum_comp e]; simp
   · exact fun x i => rd_abs _ _
-  · intro g i
-    change enc K g (e.symm i) = 0 ∨ enc K g (e.symm i) = 1
-    unfold enc; split_ifs
-    · exact st_cases ..
-    · exact .inl rfl
+  · exact fun i => enc_copy K (e.symm i)
   · intro Ls hLs
     obtain ⟨N, hN, h⟩ := good_stack (κ := 5 * F) (by omega) (Nat.le_self_pow (by omega) v) hK finFunctionFinEquiv.symm e Ls.length Ls rfl hLs
     refine ⟨N, fun i => (hN i).trans ?_, h⟩

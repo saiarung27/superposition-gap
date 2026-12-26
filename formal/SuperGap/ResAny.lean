@@ -387,11 +387,7 @@ theorem any_list (v T m : ℕ) (hv : 1 ≤ v) (hm : 0 < m) (hT : T < 5 * m) (π 
   · intro g x
     change ∑ i, rd x (e.symm i) * enc (ren K ρ) g (e.symm i) = _
     rw [← rd_enc (κ := 43) (by omega) (ren K ρ) g x, ← Equiv.sum_comp e]; simp
-  · intro g i
-    change enc (ren K ρ) g (e.symm i) = 0 ∨ enc (ren K ρ) g (e.symm i) = 1
-    unfold enc; split_ifs
-    · exact st_cases ..
-    · exact .inl rfl
+  · exact fun i => enc_copy (ren K ρ) (e.symm i)
 
 /-! ## AND gates with arbitrary names -/
 
@@ -486,9 +482,5 @@ theorem any_list_and (r F v T m : ℕ) (hF : 1 ≤ F) (hv : 1 ≤ v) (hm : 0 < m
   · intro g x
     change ∑ i, rd x (e.symm i) * enc (ren K ρ) g (e.symm i) = _
     rw [← rd_enc (κ := 43 * F) (by omega) (ren K ρ) g x, ← Equiv.sum_comp e]; simp
-  · intro g i
-    change enc (ren K ρ) g (e.symm i) = 0 ∨ enc (ren K ρ) g (e.symm i) = 1
-    unfold enc; split_ifs
-    · exact st_cases ..
-    · exact .inl rfl
+  · exact fun i => enc_copy (ren K ρ) (e.symm i)
 end SuperGap.Res
