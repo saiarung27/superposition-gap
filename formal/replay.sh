@@ -47,4 +47,7 @@ for t in one_layer_width one_layer_width_limit one_layer_bits one_layer_fails tw
 echo "== Theorem I"
 for t in fraction_le most_permutations_fail chain changing_formats; do check TypicalMain Typ.$t; done
 echo "== Theorem J";  for t in and_step and_two_layers; do check AndMain And2.$t; done
+echo "== Theorem K"
+for t in good_stack one_hidden one_hidden_perm good_ren any_list any_list_and size_le clean_step clean_stack; do
+  check ResNoise Res.$t; done
 echo "all $N results accepted"

@@ -99,10 +99,11 @@ this is 1. In all other cases it is at most 0. There is no mark exactly if every
 
 - **Exact return is what costs a layer.** Theorem I asks that every neuron comes back to its value (up to noise that is cleaned). If a step only has to give a vector that is *nearest* to the right one, one linear map is enough for a random
   permutation at width of order √(m log m): Barnfield, Kim, Nichani, Lee and Lu (arXiv:2605.05189) prove a sharp threshold d² = 2 m ln m for random Gaussian codes. Such an output is not in the format, and the next step cannot start from it as it stands.
-- **One hidden layer with a free linear map after it** (W₂σ(W₁x + b), as in one block of a residual network) is not covered by the lower bounds. Whether one such block per step is enough is open.
+- **One hidden layer with a free linear map after it** (W₂σ(W₁x + b), as in one block of a residual network) is not covered by the lower bounds. One such block per step *is* enough for almost every permutation,
+  and for every list of fewer than 5m permutations if the format may depend on the list: Theorem K, [`one-hidden-layer.md`](one-hidden-layer.md).
 - **Neurons with very many values.** (a) gives nothing useful once b, the number of bits of a neuron, is of order √(log m). For unlimited precision only Theorem H is known: some permutation fails.
 - **Noise that depends on the feature** is a change of format that is not known in advance, and is not covered, except when it can also be zero.
-- **Average depth.** (c) says that not all steps of a long stack can have one layer. It does not say that all, or most, steps need two when formats may change.
+- **Average depth.** (c) says that not all steps of a long stack can have one layer if every state has bounded range. If only a linear image of the layer has to be in the format, one layer per step is enough on average (Theorem K).
 - **Slots.** The state of Theorem J depends on the slots in which the active features sit, not only on the set. The reading depends only on the set.
 - **Gates.** In Theorem J a feature may be the first input of at most F gates of a layer, with F fixed. Theorem G has no such limit. NOT and OR are not covered.
 - **Constants.** The constant of Theorem J is astronomically large (about 2^Q). The network of `programs/depth/and_layer.py`, for v = 2 and F = 1, is wider than m up to m = 4096 and narrower at m = 16384.

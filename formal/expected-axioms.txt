@@ -40,6 +40,16 @@
 'SuperGap.Edge.gblock' depends on axioms: [propext, Classical.choice, Quot.sound]
 'SuperGap.Edge.gates_sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
 'SuperGap.Edge.gates_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+== SuperGap/ResAxioms.lean
+'SuperGap.Res.good_stack' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.Res.one_hidden' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.Res.one_hidden_perm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.Res.good_ren' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.Res.any_list' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.Res.any_list_and' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.Res.size_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.Res.clean_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.Res.clean_stack' depends on axioms: [propext, Classical.choice, Quot.sound]
 == SuperGap/SgnAxioms.lean
 'SuperGap.Sgn.read' depends on axioms: [propext, Classical.choice, Quot.sound]
 'SuperGap.Sgn.solv_of_typ' depends on axioms: [propext, Classical.choice, Quot.sound]
