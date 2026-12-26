@@ -1,0 +1,235 @@
+command:       ./replay.sh   (in formal/)
+started:       2026-12-26 04:24:06 UTC
+git head:      281e0295acd8fc81b029e869f82a4f3c15663040
+Lean sources:  git tree 60891e24bf35dc3e24fcbe4c24d4a8a037f2d84f; uncommitted changes in .lean files: 0
+scripts:       verify.sh a45b85bfcd8b  axioms.sh fc489e7da472  replay.sh 2cfce7ffa616  run.sh 0d2ce733d487  expected-axioms.txt ba161b97ca84  (git blob ids)
+toolchain:     Lean (version 4.38.0-rc2, x86_64-unknown-linux-gnu, commit f0762daa887268d43a6198ba4c4eed7f8e3ad59b, Release)
+Mathlib:       3b556f815b813d7d43e156c4ffc2c07abb413ce0 (manifest: 3b556f815b813d7d43e156c4ffc2c07abb413ce0)
+----
+== paper: the results listed in SuperGap/Axioms.lean
+$ lake env leanexport SuperGap.Final -- SuperGap.card_nets SuperGap.lower_a SuperGap.lower_b SuperGap.lower_c_indep SuperGap.lower_c_same SuperGap.matching SuperGap.parity SuperGap.table SuperGap.separation_two SuperGap.separation_le_one SuperGap.write_products SuperGap.Setup.decoding SuperGap.Setup.write_out SuperGap.p1_fails SuperGap.p2_fails SuperGap.dict_output SuperGap.random_codes SuperGap.Setup.realize9 SuperGap.Setup.realize SuperGap.Net.Small.size_le SuperGap.upper SuperGap.exists_hash SuperGap.dictStage SuperGap.dictStage_width SuperGap.theorem1_perm SuperGap.theorem1_and SuperGap.theorem2_and SuperGap.corollary4
+  export contains 23279 theorems, among them all 28 named
+$ lake env leanchecker --from-export FILE
+  Lean default kernel accepts the solution
+  exit code 0
+$ lake env leanexport SuperGap.Signed -- SuperGap.corollary4_signed
+  export contains 20981 theorems, among them all 1 named
+$ lake env leanchecker --from-export FILE
+  Lean default kernel accepts the solution
+  exit code 0
+== Theorem A
+$ lake env leanexport SuperGap.SignedThreshold -- SuperGap.thresholdA_gen_bits
+  export contains 12264 theorems, among them all 1 named
+$ lake env leanchecker --from-export FILE
+  Lean default kernel accepts the solution
+  exit code 0
+$ lake env leanexport SuperGap.SgnLimit -- SuperGap.thresholdA_bits
+  export contains 12278 theorems, among them all 1 named
+$ lake env leanchecker --from-export FILE
+  Lean default kernel accepts the solution
+  exit code 0
+== Theorem B
+$ lake env leanexport SuperGap.SgnLimit -- SuperGap.thresholdB
+  export contains 9477 theorems, among them all 1 named
+$ lake env leanchecker --from-export FILE
+  Lean default kernel accepts the solution
+  exit code 0
+== Theorem C
+$ lake env leanexport SuperGap.SgnLimit -- SuperGap.thresholdC_limit
+  export contains 21112 theorems, among them all 1 named
+$ lake env leanchecker --from-export FILE
+  Lean default kernel accepts the solution
+  exit code 0
+$ lake env leanexport SuperGap.SgnLimit -- SuperGap.thresholdCS_limit
+  export contains 20901 theorems, among them all 1 named
+$ lake env leanchecker --from-export FILE
+  Lean default kernel accepts the solution
+  exit code 0
+$ lake env leanexport SuperGap.SgnLimit -- SuperGap.sparse_fails
+  export contains 11598 theorems, among them all 1 named
+$ lake env leanchecker --from-export FILE
+  Lean default kernel accepts the solution
+  exit code 0
+$ lake env leanexport SuperGap.SgnLimit -- SuperGap.sparseS_fails
+  export contains 11648 theorems, among them all 1 named
+$ lake env leanchecker --from-export FILE
+  Lean default kernel accepts the solution
+  exit code 0
+== Theorem D
+$ lake env leanexport SuperGap.SgnLimit -- SuperGap.thresholdD_limit
+  export contains 21111 theorems, among them all 1 named
+$ lake env leanchecker --from-export FILE
+  Lean default kernel accepts the solution
+  exit code 0
+$ lake env leanexport SuperGap.SgnLimit -- SuperGap.thresholdD_upper
+  export contains 5588 theorems, among them all 1 named
+$ lake env leanchecker --from-export FILE
+  Lean default kernel accepts the solution
+  exit code 0
+== Theorem E
+$ lake env leanexport SuperGap.SgnLimit -- SuperGap.stacking
+  export contains 22740 theorems, among them all 1 named
+$ lake env leanchecker --from-export FILE
+  Lean default kernel accepts the solution
+  exit code 0
+$ lake env leanexport SuperGap.SgnLimit -- SuperGap.Edge.stacking_sharp
+  export contains 22566 theorems, among them all 1 named
+$ lake env leanchecker --from-export FILE
+  Lean default kernel accepts the solution
+  exit code 0
+$ lake env leanexport SuperGap.SgnLimit -- SuperGap.Edge.stacking_upper
+  export contains 5635 theorems, among them all 1 named
+$ lake env leanchecker --from-export FILE
+  Lean default kernel accepts the solution
+  exit code 0
+== Theorem F
+$ lake env leanexport SuperGap.SgnLimit -- SuperGap.Sgn.sgn_sharp
+  export contains 21352 theorems, among them all 1 named
+$ lake env leanchecker --from-export FILE
+  Lean default kernel accepts the solution
+  exit code 0
+$ lake env leanexport SuperGap.SgnLimit -- SuperGap.Sgn.sgn_upper
+  export contains 6347 theorems, among them all 1 named
+$ lake env leanchecker --from-export FILE
+  Lean default kernel accepts the solution
+  exit code 0
+$ lake env leanexport SuperGap.SgnLimit -- SuperGap.thresholdCS_upper_net
+  export contains 6032 theorems, among them all 1 named
+$ lake env leanchecker --from-export FILE
+  Lean default kernel accepts the solution
+  exit code 0
+== Theorem G
+$ lake env leanexport SuperGap.GateLimit -- SuperGap.Edge.gates_sharp
+  export contains 22573 theorems, among them all 1 named
+$ lake env leanchecker --from-export FILE
+  Lean default kernel accepts the solution
+  exit code 0
+$ lake env leanexport SuperGap.GateLimit -- SuperGap.Edge.gates_upper
+  export contains 5640 theorems, among them all 1 named
+$ lake env leanchecker --from-export FILE
+  Lean default kernel accepts the solution
+  exit code 0
+== Theorem H
+$ lake env leanexport SuperGap.DepthMain -- SuperGap.Depth.one_layer_width
+  export contains 22804 theorems, among them all 1 named
+$ lake env leanchecker --from-export FILE
+  Lean default kernel accepts the solution
+  exit code 0
+$ lake env leanexport SuperGap.DepthMain -- SuperGap.Depth.one_layer_width_limit
+  export contains 29463 theorems, among them all 1 named
+$ lake env leanchecker --from-export FILE
+  Lean default kernel accepts the solution
+  exit code 0
+$ lake env leanexport SuperGap.DepthMain -- SuperGap.Depth.one_layer_bits
+  export contains 23551 theorems, among them all 1 named
+$ lake env leanchecker --from-export FILE
+  Lean default kernel accepts the solution
+  exit code 0
+$ lake env leanexport SuperGap.DepthMain -- SuperGap.Depth.one_layer_fails
+  export contains 29703 theorems, among them all 1 named
+$ lake env leanchecker --from-export FILE
+  Lean default kernel accepts the solution
+  exit code 0
+$ lake env leanexport SuperGap.DepthMain -- SuperGap.Depth.two_steps
+  export contains 3642 theorems, among them all 1 named
+$ lake env leanchecker --from-export FILE
+  Lean default kernel accepts the solution
+  exit code 0
+$ lake env leanexport SuperGap.DepthMain -- SuperGap.Depth.stacking_two_layers
+  export contains 22791 theorems, among them all 1 named
+$ lake env leanchecker --from-export FILE
+  Lean default kernel accepts the solution
+  exit code 0
+$ lake env leanexport SuperGap.DepthMain -- SuperGap.Depth.two_layers_suffice
+  export contains 12248 theorems, among them all 1 named
+$ lake env leanchecker --from-export FILE
+  Lean default kernel accepts the solution
+  exit code 0
+$ lake env leanexport SuperGap.DepthMain -- SuperGap.Depth.least_depth_is_two
+  export contains 29868 theorems, among them all 1 named
+$ lake env leanchecker --from-export FILE
+  Lean default kernel accepts the solution
+  exit code 0
+== Theorem I
+$ lake env leanexport SuperGap.TypicalMain -- SuperGap.Typ.fraction_le
+  export contains 20605 theorems, among them all 1 named
+$ lake env leanchecker --from-export FILE
+  Lean default kernel accepts the solution
+  exit code 0
+$ lake env leanexport SuperGap.TypicalMain -- SuperGap.Typ.most_permutations_fail
+  export contains 21824 theorems, among them all 1 named
+$ lake env leanchecker --from-export FILE
+  Lean default kernel accepts the solution
+  exit code 0
+$ lake env leanexport SuperGap.TypicalMain -- SuperGap.Typ.chain
+  export contains 20609 theorems, among them all 1 named
+$ lake env leanchecker --from-export FILE
+  Lean default kernel accepts the solution
+  exit code 0
+$ lake env leanexport SuperGap.TypicalMain -- SuperGap.Typ.changing_formats
+  export contains 21834 theorems, among them all 1 named
+$ lake env leanchecker --from-export FILE
+  Lean default kernel accepts the solution
+  exit code 0
+== Theorem J
+$ lake env leanexport SuperGap.AndMain -- SuperGap.And2.and_step
+  export contains 4021 theorems, among them all 1 named
+$ lake env leanchecker --from-export FILE
+  Lean default kernel accepts the solution
+  exit code 0
+$ lake env leanexport SuperGap.AndMain -- SuperGap.And2.and_two_layers
+  export contains 22864 theorems, among them all 1 named
+$ lake env leanchecker --from-export FILE
+  Lean default kernel accepts the solution
+  exit code 0
+== Theorem K
+$ lake env leanexport SuperGap.ResNoise -- SuperGap.Res.good_stack
+  export contains 6050 theorems, among them all 1 named
+$ lake env leanchecker --from-export FILE
+  Lean default kernel accepts the solution
+  exit code 0
+$ lake env leanexport SuperGap.ResNoise -- SuperGap.Res.one_hidden
+  export contains 12747 theorems, among them all 1 named
+$ lake env leanchecker --from-export FILE
+  Lean default kernel accepts the solution
+  exit code 0
+$ lake env leanexport SuperGap.ResNoise -- SuperGap.Res.one_hidden_perm
+  export contains 12774 theorems, among them all 1 named
+$ lake env leanchecker --from-export FILE
+  Lean default kernel accepts the solution
+  exit code 0
+$ lake env leanexport SuperGap.ResNoise -- SuperGap.Res.good_ren
+  export contains 11892 theorems, among them all 1 named
+$ lake env leanchecker --from-export FILE
+  Lean default kernel accepts the solution
+  exit code 0
+$ lake env leanexport SuperGap.ResNoise -- SuperGap.Res.any_list
+  export contains 12816 theorems, among them all 1 named
+$ lake env leanchecker --from-export FILE
+  Lean default kernel accepts the solution
+  exit code 0
+$ lake env leanexport SuperGap.ResNoise -- SuperGap.Res.any_list_and
+  export contains 12991 theorems, among them all 1 named
+$ lake env leanchecker --from-export FILE
+  Lean default kernel accepts the solution
+  exit code 0
+$ lake env leanexport SuperGap.ResNoise -- SuperGap.Res.size_le
+  export contains 2612 theorems, among them all 1 named
+$ lake env leanchecker --from-export FILE
+  Lean default kernel accepts the solution
+  exit code 0
+$ lake env leanexport SuperGap.ResNoise -- SuperGap.Res.clean_step
+  export contains 8521 theorems, among them all 1 named
+$ lake env leanchecker --from-export FILE
+  Lean default kernel accepts the solution
+  exit code 0
+$ lake env leanexport SuperGap.ResNoise -- SuperGap.Res.clean_stack
+  export contains 8527 theorems, among them all 1 named
+$ lake env leanchecker --from-export FILE
+  Lean default kernel accepts the solution
+  exit code 0
+all 69 results accepted
+----
+finished:      2026-12-26 04:39:16 UTC
+wall time:     910 s
+exit code:     0

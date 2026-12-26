@@ -1,0 +1,12 @@
+command:   python3 search_study.py LOGDIR/search_m1024.csv 1024 1 8,16,24 0.3 keys   (in programs/depth)
+started:   2026-12-26 04:32:00 UTC
+git head:  73890d19de56675e68400d6eb82de9a905930745; uncommitted changes in this folder: 0
+versions:  Python 3.13.18, numpy 2.5.3, scipy 1.18.1, jax 0.12.2, jaxlib 0.12.2, gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0, x86_64
+----
+1024 64 256 keys 0.3 0 1.0 0.025 0.0006 0.0004 0.0018 0.5372 1.0232 1.0559 1.053 1.0485 4.3686 78.4
+1024 64 512 keys 0.3 0 1.0 0.9977 0.0008 0.0014 0.0008 0.2552 0.6789 1.0311 1.029 1.0288 2.2524 97.0
+1024 64 768 keys 0.3 0 1.0 1.0 0.0006 0.0012 0.0008 0.1357 0.3439 1.018 1.015 1.0155 1.505 115.1
+----
+finished:  2026-12-26 04:36:52 UTC
+wall time: 291 s
+exit code: 0

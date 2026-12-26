@@ -1,0 +1,16 @@
+command:   python3 log_run.py LOGDIR, last step   (in programs/depth)
+started:   2026-12-26 04:54:27 UTC
+git head:  73890d19de56675e68400d6eb82de9a905930745; uncommitted changes in this folder: 0
+versions:  Python 3.13.18, numpy 2.5.3, scipy 1.18.1, jax 0.12.2, jaxlib 0.12.2, gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0, x86_64
+----
+one_hidden: rows committed 20, this run 20, entries compared 320, different 0
+one_hidden_noise: rows committed 16, this run 16, entries compared 176, different 0
+training_m64_m128: rows committed 108, this run 108, entries compared 1728, different 0
+gain: rows committed 24, this run 24, entries compared 288, different 0
+training_two_active: rows committed 18, this run 18, entries compared 288, different 0
+search: rows committed 32, this run 32, entries compared 544, different 0
+search_m1024: rows committed 3, this run 3, entries compared 51, different 0
+training_m256: rows committed 30, this run 30, entries compared 480, different 0
+----
+finished:  2026-12-26 04:54:27 UTC
+exit code: 0

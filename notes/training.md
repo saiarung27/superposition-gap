@@ -1,6 +1,6 @@
 # What training finds: toy networks
 
-Status: experiments, not proofs. Logs: see `programs/depth/logs`. This note replaces the paragraph on trained networks in an earlier version of [`depth-gaps.md`](depth-gaps.md), which was wrong (see "Correction").
+Status: experiments, not proofs. Logs: [`programs/depth/logs/2026-12-26-theorem-K`](../programs/depth/logs/2026-12-26-theorem-K). This note replaces the paragraph on trained networks in an earlier version of [`depth-gaps.md`](depth-gaps.md), which was wrong (see "Correction").
 
 ## Plain summary
 
