@@ -1,0 +1,12 @@
+command:   timeout 590 python3 check_sim_sgn.py
+started:   2026-12-26 00:31:08 UTC
+git head:  18eaa15c8dd71675fd80dea90a9a0d2cd800a978; uncommitted changes in run.py, sim.c, sim_dump.c, check_sim.py, check_same_codes.py, results.csv: 0
+----
+matrices codes  200  mean 0.1865 +- 0.0098  quantiles 10/50/90%: 0.092 0.138 0.367
+sim.c    codes 1000  mean 0.1966 +- 0.0055  quantiles 10/50/90%: 0.098 0.138 0.360
+difference -0.0101, standard error 0.0112
+chance that the mean of 12 codes of sim.c is 0.1329 or less: 0.058
+----
+finished:  2026-12-26 00:36:06 UTC
+wall time: 298 s
+exit code: 0

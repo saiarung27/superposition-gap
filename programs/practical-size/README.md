@@ -73,3 +73,7 @@ and the failure rate of the worst single code.
 **Checks of the simulator.** `check_sim.py` builds the same networks as explicit weight matrices in numpy.
 On identical codes and active sets the two programs agreed on the full list of features read in all 14,400
 trials (`check_same_codes.py`).
+
+**Logs.** The raw output of a full rerun is in [`logs/2026-12-25-18eaa15`](logs/2026-12-25-18eaa15), with limits you should know: the
+seeds of the final check were reused while n was raised, one code can fail more often than 1% (up to 2.55%), and `exact` does
+not mean exact output.

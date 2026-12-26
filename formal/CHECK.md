@@ -1,38 +1,25 @@
 # Record of the check
 
-Date: 25 December 2026. Lean sources as in commit e77aa6f, plus `GateBlock`, `GateLimit` and `GateAxioms` (Theorem G), which were
-added later the same day and checked in the same way. Fresh clone, Lean 4.38.0-rc2, Mathlib at tag
-v4.38.0-rc2 (3b556f815b813d7d43e156c4ffc2c07abb413ce0), as pinned in `lake-manifest.json`.
+Every row points to the logs behind it. The names are in the namespace `SuperGap`. The versions, the way to repeat the
+check and its limits are in [`logs/2026-12-25-18eaa15/README.md`](logs/2026-12-25-18eaa15/README.md).
 
-1. `lake exe cache get && lake build`: "Build completed successfully (18581 jobs)."
-2. `lake env lean SuperGap/X.lean` for X = SignedAxioms, ThresholdAxioms, StackAxioms, SgnAxioms, GateAxioms, Axioms:
-   79 `#print axioms` lines. 78 give `[propext, Classical.choice, Quot.sound]`, one gives `[propext]`.
-   No `sorryAx`.
-3. `./replay.sh`:
+| Result | Lean names | Commit | Build | Axioms | Replay | Date |
+|---|---|---|---|---|---|---|
+| Paper | the 28 results in `SuperGap/Axioms.lean` | 18eaa15 | [log](logs/2026-12-25-18eaa15/build.log) | [log](logs/2026-12-25-18eaa15/axioms.log) | [log](logs/2026-12-25-18eaa15/replay.log) | 2026-12-25 |
+| Theorem 3 (c), Corollary 4 for ±1 codes | `corollary4_signed` | 18eaa15 | [log](logs/2026-12-25-18eaa15/build.log) | [log](logs/2026-12-25-18eaa15/axioms.log) | [log](logs/2026-12-25-18eaa15/replay.log) | 2026-12-25 |
+| Theorem A | `thresholdA_bits`, `thresholdA_gen_bits` | 18eaa15 | [log](logs/2026-12-25-18eaa15/build.log) | [log](logs/2026-12-25-18eaa15/axioms.log) | [log](logs/2026-12-25-18eaa15/replay.log) | 2026-12-25 |
+| Theorem B | `thresholdB` | 18eaa15 | [log](logs/2026-12-25-18eaa15/build.log) | [log](logs/2026-12-25-18eaa15/axioms.log) | [log](logs/2026-12-25-18eaa15/replay.log) | 2026-12-25 |
+| Theorem C | `thresholdC_limit`, `thresholdCS_limit`, `sparse_fails`, `sparseS_fails` | 18eaa15 | [log](logs/2026-12-25-18eaa15/build.log) | [log](logs/2026-12-25-18eaa15/axioms.log) | [log](logs/2026-12-25-18eaa15/replay.log) | 2026-12-25 |
+| Theorem D | `thresholdD_limit`, `thresholdD_upper` | 18eaa15 | [log](logs/2026-12-25-18eaa15/build.log) | [log](logs/2026-12-25-18eaa15/axioms.log) | [log](logs/2026-12-25-18eaa15/replay.log) | 2026-12-25 |
+| Theorem E | `stacking`, `Edge.stacking_sharp`, `Edge.stacking_upper` | 18eaa15 | [log](logs/2026-12-25-18eaa15/build.log) | [log](logs/2026-12-25-18eaa15/axioms.log) | [log](logs/2026-12-25-18eaa15/replay.log) | 2026-12-25 |
+| Theorem F | `Sgn.sgn_sharp`, `Sgn.sgn_upper`, `thresholdCS_upper_net` | 18eaa15 | [log](logs/2026-12-25-18eaa15/build.log) | [log](logs/2026-12-25-18eaa15/axioms.log) | [log](logs/2026-12-25-18eaa15/replay.log) | 2026-12-25 |
+| Theorem G | `Edge.gates_sharp`, `Edge.gates_upper` | 18eaa15 | [log](logs/2026-12-25-18eaa15/build.log) | [log](logs/2026-12-25-18eaa15/axioms.log) | [log](logs/2026-12-25-18eaa15/replay.log) | 2026-12-25 |
+| Theorem H | `Depth.one_layer_width`, `Depth.one_layer_width_limit`, `Depth.one_layer_bits`, `Depth.one_layer_fails`, `Depth.two_steps`, `Depth.stacking_two_layers`, `Depth.two_layers_suffice`, `Depth.least_depth_is_two` | 18eaa15 | [log](logs/2026-12-25-18eaa15/build.log) | [log](logs/2026-12-25-18eaa15/axioms.log) | [log](logs/2026-12-25-18eaa15/replay.log) | 2026-12-25 |
 
-```
-corollary4_signed: Lean default kernel accepts the solution
-thresholdA_gen_bits: Lean default kernel accepts the solution
-thresholdA_bits: Lean default kernel accepts the solution
-thresholdB: Lean default kernel accepts the solution
-thresholdC_limit: Lean default kernel accepts the solution
-thresholdCS_limit: Lean default kernel accepts the solution
-thresholdD_limit: Lean default kernel accepts the solution
-thresholdD_upper: Lean default kernel accepts the solution
-sparse_fails: Lean default kernel accepts the solution
-sparseS_fails: Lean default kernel accepts the solution
-thresholdCS_upper_net: Lean default kernel accepts the solution
-stacking: Lean default kernel accepts the solution
-Edge.stacking_sharp: Lean default kernel accepts the solution
-Edge.stacking_upper: Lean default kernel accepts the solution
-Sgn.sgn_sharp: Lean default kernel accepts the solution
-Sgn.sgn_upper: Lean default kernel accepts the solution
-Edge.gates_sharp: Lean default kernel accepts the solution
-Edge.gates_upper: Lean default kernel accepts the solution
-```
+In short: the build and [`run.sh`](logs/2026-12-25-18eaa15/run-sh.log) end with exit code 0, no axiom other than `propext`, `Classical.choice` and
+`Quot.sound` occurs, and `leanchecker` accepts all the results in the table.
 
-Earlier builds of this branch used `run.sh` with a Mathlib checkout three days newer than the pinned tag
-(36878561658c0677ba31eeff99ee19d71aa02b39). They passed as well.
+To repeat all of it: `./verify.sh` in this folder (about 40 minutes on two cores).
 
 This shows that the Lean statements are proved. It does not show that they say what a reader expects. For
 that, compare them with the statements in `notes/`.

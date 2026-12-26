@@ -1,0 +1,17 @@
+command:   timeout 280 python3 check_same_codes.py
+started:   2026-12-26 00:24:28 UTC
+git head:  18eaa15c8dd71675fd80dea90a9a0d2cd800a978; uncommitted changes in the programs it uses: 0
+----
+sgn v 1 trials 1600 disagreements 0 failures 205
+sgn v 2 trials 1600 disagreements 0 failures 328
+sgn v 3 trials 1600 disagreements 0 failures 226
+new v 1 trials 1600 disagreements 0 failures 805
+new v 2 trials 1600 disagreements 0 failures 1329
+new v 3 trials 1600 disagreements 0 failures 669
+exact v 1 trials 1600 disagreements 0 failures 1600
+exact v 2 trials 1600 disagreements 0 failures 1600
+exact v 3 trials 1600 disagreements 0 failures 1600
+----
+finished:  2026-12-26 00:24:40 UTC
+wall time: 12 s
+exit code: 0

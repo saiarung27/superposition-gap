@@ -2,11 +2,11 @@
 
 Lean 4.38.0-rc2 with Mathlib v4.38.0-rc2. Build with `lake exe cache get && lake build`, then
 `lake env lean SuperGap/Axioms.lean`. With an existing Mathlib checkout, `MATHLIB=/path ./run.sh` compiles
-the same files and stops at the first error. The 28 results listed in
+the same files and stops at the first error. `./verify.sh` runs the whole check and writes logs. The 28 results listed in
 `SuperGap/Axioms.lean`, with everything they depend on, were also exported with
-`lake env leanexport SuperGap.Final -- <names>` and accepted by `leanchecker --from-export`.
+`lake env leanexport SuperGap.Final -- <names>` and accepted by `leanchecker --from-export` ([log](logs/2026-12-25-18eaa15/replay.log)).
 There is no `sorry`, and only the standard axioms
-`propext`, `Classical.choice` and `Quot.sound` are used.
+`propext`, `Classical.choice` and `Quot.sound` are used ([log](logs/2026-12-25-18eaa15/axioms.log)). [`CHECK.md`](CHECK.md) lists the logs for each theorem.
 
 | Paper | Lean | Covered |
 |---|---|---|
@@ -36,10 +36,12 @@ These files are not part of the paper on Zenodo. The proofs are written out in
 [`notes/sign-borderline.md`](../notes/sign-borderline.md),
 [`notes/sharp-threshold.md`](../notes/sharp-threshold.md) and
 [`notes/stacking.md`](../notes/stacking.md),
-[`notes/gates.md`](../notes/gates.md). Print their axioms with
-`lake env lean SuperGap/SignedAxioms.lean`, `lake env lean SuperGap/ThresholdAxioms.lean`, `lake env lean SuperGap/SgnAxioms.lean`, `lake env lean SuperGap/GateAxioms.lean` and `lake env lean SuperGap/StackAxioms.lean`.
+[`notes/gates.md`](../notes/gates.md),
+[`notes/depth.md`](../notes/depth.md). Print their axioms with
+`lake env lean SuperGap/SignedAxioms.lean`, `lake env lean SuperGap/ThresholdAxioms.lean`, `lake env lean SuperGap/SgnAxioms.lean`, `lake env lean SuperGap/GateAxioms.lean`, `lake env lean SuperGap/DepthAxioms.lean` and `lake env lean SuperGap/StackAxioms.lean`.
+`axioms.sh` runs all of these and compares the output with `expected-axioms.txt`.
 `run.sh` prints the axioms of every main result. `replay.sh` exports the main results below and checks them again
-with `leanchecker --from-export`. The output of both, with the versions used, is in [`CHECK.md`](CHECK.md).
+with `leanchecker --from-export`. The full output of both, with the versions used, is in [`logs/2026-12-25-18eaa15`](logs/2026-12-25-18eaa15).
 
 Theorems A to F are about permutations of the features, Theorem G about AND gates. C to G are about threshold readout, at most `v`
 active features with `v` fixed, independent random input and output codes, and density at most `(log m)^2`. The

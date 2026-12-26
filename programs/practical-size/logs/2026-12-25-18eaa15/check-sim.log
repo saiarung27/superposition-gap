@@ -1,0 +1,14 @@
+command:   timeout 280 python3 check_sim.py
+started:   2026-12-26 00:24:40 UTC
+git head:  18eaa15c8dd71675fd80dea90a9a0d2cd800a978; uncommitted changes in the programs it uses: 0
+----
+new v=1 n=350 matrices 0.1169 +- 0.0136  sim.c 0.0988 +- 0.0048
+new v=2 n=612 matrices 0.3113 +- 0.0346  sim.c 0.2979 +- 0.0101
+exact v=1 n=380 matrices 0.0477 +- 0.0024  sim.c 0.0481 +- 0.0014
+exact v=2 n=665 matrices 0.1619 +- 0.0066  sim.c 0.1731 +- 0.0026
+sgn v=1 n=320 matrices 0.1081 +- 0.0681  sim.c 0.0880 +- 0.0189
+sgn v=2 n=560 matrices 0.1329 +- 0.0123  sim.c 0.2284 +- 0.0270
+----
+finished:  2026-12-26 00:25:49 UTC
+wall time: 69 s
+exit code: 0

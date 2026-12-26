@@ -52,7 +52,7 @@ The programs test the constructions. The proofs are in the paper, and the main o
 
 ## Status
 
-The main theorems are checked in Lean, but not every statement in the paper is. [`formal/README.md`](formal/README.md) lists what is covered and what is not. The paper has not been peer reviewed. We found no earlier treatment of this gap by a change of the code, but we may have missed one. Corrections are welcome as issues.
+The main theorems are checked in Lean, but not every statement in the paper is. [`formal/README.md`](formal/README.md) lists what is covered and what is not, and [`formal/CHECK.md`](formal/CHECK.md) points to the logs of the check. The paper has not been peer reviewed. We found no earlier treatment of this gap by a change of the code, but we may have missed one. Corrections are welcome as issues.
 
 ## Author
 

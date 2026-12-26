@@ -1,0 +1,638 @@
+command:       MATHLIB="$PWD" ./run.sh   (in formal/)
+started:       2026-12-25 23:46:31 UTC
+git head:      18eaa15c8dd71675fd80dea90a9a0d2cd800a978
+Lean sources:  git tree 936f86ee7cef72516ee681df41ed15966c0f5539; uncommitted changes in .lean files: 0
+scripts:       verify.sh 3ac6bb2e19ad  axioms.sh fc489e7da472  replay.sh ac60d4aadc87  run.sh 7a1b8707e25d  expected-axioms.txt fa824c5bb8f2  (git blob ids)
+toolchain:     Lean (version 4.38.0-rc2, x86_64-unknown-linux-gnu, commit f0762daa887268d43a6198ba4c4eed7f8e3ad59b, Release)
+Mathlib:       3b556f815b813d7d43e156c4ffc2c07abb413ce0 (manifest: 3b556f815b813d7d43e156c4ffc2c07abb413ce0)
+----
+Count ok
+Gates ok
+Decode ok
+Random ok
+Lower ok
+Dict ok
+Main ok
+Circuit ok
+SuperGap/Build.lean:65:25: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+SuperGap/Build.lean:65:25: warning: Unused tactic linter: `<;>` can be replaced with `;`.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+Build ok
+Size ok
+SuperGap/Hash.lean:79:81: warning: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+SuperGap/Hash.lean:79:77: warning: Unused tactic linter: `<;>` can be removed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+SuperGap/Hash.lean:79:81: warning: Unused tactic linter: `decide` is never executed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+Hash ok
+Stage ok
+DictNet ok
+SuperGap/Designed.lean:96:79: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+SuperGap/Designed.lean:96:79: warning: Unused tactic linter: `<;>` can be replaced with `;`.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+Designed ok
+And ok
+Cor ok
+SuperGap/Signed.lean:53:18: warning: Variable name `j` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _j
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+SuperGap/Signed.lean:56:18: warning: Variable name `k` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _k
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+Signed ok
+'SuperGap.lower_c_indep_g' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.lower_c_same_g' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.lower_c_indep_signed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.lower_c_same_signed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.corollary4_signed' depends on axioms: [propext, Classical.choice, Quot.sound]
+SignedAxioms ok
+SuperGap/Threshold.lean:48:10: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+SuperGap/Threshold.lean:50:10: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+SuperGap/Threshold.lean:51:10: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+Threshold ok
+SuperGap/ThresholdB.lean:161:4: warning: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+SuperGap/ThresholdB.lean:572:17: warning: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+SuperGap/ThresholdB.lean:574:17: warning: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+ThresholdB ok
+ThresholdC ok
+SuperGap/ThresholdProb.lean:118:36: warning: This simp argument is unused:
+  Function.Embedding.coeFn_mk
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [mem_filter, mem_map, Tk, mem_univ, true_and]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+SuperGap/ThresholdProb.lean:208:27: warning: This simp argument is unused:
+  Function.Embedding.coeFn_mk
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [F, mem_map]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+ThresholdProb ok
+SuperGap/ThresholdCLoad.lean:37:15: warning: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+SuperGap/ThresholdCLoad.lean:54:15: warning: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+SuperGap/ThresholdCLoad.lean:62:18: warning: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+ThresholdCLoad ok
+SuperGap/ThresholdCMain.lean:92:21: warning: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+SuperGap/ThresholdCMain.lean:107:22: warning: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+SuperGap/ThresholdCMain.lean:129:34: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+SuperGap/ThresholdCMain.lean:129:34: warning: Unused tactic linter: `<;>` can be replaced with `;`.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+ThresholdCMain ok
+SuperGap/ThresholdCNet.lean:197:81: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+SuperGap/ThresholdCNet.lean:204:81: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+SuperGap/ThresholdCNet.lean:197:81: warning: Unused tactic linter: `<;>` can be replaced with `;`.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+SuperGap/ThresholdCNet.lean:204:81: warning: Unused tactic linter: `<;>` can be replaced with `;`.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+SuperGap/ThresholdCNet.lean:236:13: warning: Variable name `U` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _U
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+ThresholdCNet ok
+SignedThreshold ok
+SuperGap/SignedThresholdMain.lean:51:27: warning: This simp argument is unused:
+  Fintype.sum_bool
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hz]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+SuperGap/SignedThresholdMain.lean:51:45: warning: This simp argument is unused:
+  hz
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Fintype.sum_bool]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+SuperGap/SignedThresholdMain.lean:51:49: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+SuperGap/SignedThresholdMain.lean:51:49: warning: Unused tactic linter: `<;>` can be replaced with `;`.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+SuperGap/SignedThresholdMain.lean:188:21: warning: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+SuperGap/SignedThresholdMain.lean:203:22: warning: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+SuperGap/SignedThresholdMain.lean:225:34: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+SuperGap/SignedThresholdMain.lean:225:34: warning: Unused tactic linter: `<;>` can be replaced with `;`.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+SignedThresholdMain ok
+SharpDecode ok
+SharpProb ok
+SuperGap/SharpMain.lean:108:2: warning: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+SuperGap/SharpMain.lean:168:19: warning: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+SuperGap/SharpMain.lean:361:6: warning: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+SharpMain ok
+SuperGap/SharpNet.lean:181:82: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+SuperGap/SharpNet.lean:188:82: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+SuperGap/SharpNet.lean:181:82: warning: Unused tactic linter: `<;>` can be replaced with `;`.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+SuperGap/SharpNet.lean:188:82: warning: Unused tactic linter: `<;>` can be replaced with `;`.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+SuperGap/SharpNet.lean:289:21: warning: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+SharpNet ok
+SharpEst ok
+SuperGap/SharpLimit.lean:144:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+SuperGap/SharpLimit.lean:271:4: warning: exponent 4809 exceeds the threshold 256, exponentiation operation was not evaluated, use `set_option exponentiation.threshold <num>` to set a new threshold
+SuperGap/SharpLimit.lean:278:4: warning: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+SuperGap/SharpLimit.lean:411:6: warning: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+SharpLimit ok
+SuperGap/SignedLimit.lean:245:0: warning: syntax 'Lean.Elab.Command.command_Irreducible_def____' has been deprecated: use `@[no_expose] def` instead
+
+Note: This linter can be disabled with `set_option linter.deprecated.syntax false`
+SuperGap/SignedLimit.lean:290:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+SuperGap/SignedLimit.lean:423:4: warning: exponent 4806 exceeds the threshold 256, exponentiation operation was not evaluated, use `set_option exponentiation.threshold <num>` to set a new threshold
+Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+SuperGap/SignedLimit.lean:440:4: warning: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+SignedLimit ok
+SharpNeg ok
+'SuperGap.thresholdA' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.thresholdA_bits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.tripleB_abstract' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.mode_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.thresholdB' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.decode_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.E1_union' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.E3_union' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.E2_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.load_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.thresholdC_main' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.netC_yout' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.netC_mem_nets' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.thresholdA_gen' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.thresholdA_gen_bits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.thresholdA_signed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.decodeS_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.meet_code_law' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.thresholdCS_main' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.decodeD' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.thresholdD_main' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.netD_youtD' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.netD_mem_nets' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.zero_pattern_fails' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.Pr_no_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.thresholdD_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.thresholdD_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.thresholdC_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.thresholdCS_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.sparse_fails' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.thresholdCS_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.thresholdCS_upper_net' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.sparseS_fails' depends on axioms: [propext, Classical.choice, Quot.sound]
+ThresholdAxioms ok
+Final ok
+StackPar ok
+SuperGap/StackSem.lean:48:21: warning: This simp argument is unused:
+  if_false
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [hx, mem_inter, hs, false_and, sum_const_zero, mul_zero]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+SuperGap/StackSem.lean:48:46: warning: This simp argument is unused:
+  false_and
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [hx, if_false, mem_inter, hs, sum_const_zero, mul_zero]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+SuperGap/StackSem.lean:48:57: warning: This simp argument is unused:
+  sum_const_zero
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [hx, if_false, mem_inter, hs, false_and, mul_zero]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+SuperGap/StackSem.lean:48:73: warning: This simp argument is unused:
+  mul_zero
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [hx, if_false, mem_inter, hs, false_and, sum_const_zero]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+SuperGap/StackSem.lean:186:4: warning: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+SuperGap/StackSem.lean:250:6: warning: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+StackSem ok
+SuperGap/StackBlock.lean:42:4: warning: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+StackBlock ok
+SuperGap/StackLimit.lean:233:18: warning: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+SuperGap/StackLimit.lean:403:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+StackLimit ok
+SuperGap/EdgeSem.lean:113:4: warning: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+SuperGap/EdgeSem.lean:206:6: warning: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+EdgeSem ok
+EdgeBlock ok
+SuperGap/EdgeLimit.lean:59:2: warning: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+SuperGap/EdgeLimit.lean:141:38: warning: This simp argument is unused:
+  false_and
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [hx, mem_inter, hs, if_false, sum_const_zero, mul_zero]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+SuperGap/EdgeLimit.lean:141:49: warning: This simp argument is unused:
+  if_false
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [hx, mem_inter, hs, false_and, sum_const_zero, mul_zero]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+SuperGap/EdgeLimit.lean:141:59: warning: This simp argument is unused:
+  sum_const_zero
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [hx, mem_inter, hs, false_and, if_false, mul_zero]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+SuperGap/EdgeLimit.lean:141:75: warning: This simp argument is unused:
+  mul_zero
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [hx, mem_inter, hs, false_and, if_false, sum_const_zero]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+SuperGap/EdgeLimit.lean:525:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+SuperGap/EdgeLimit.lean:606:2: warning: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+EdgeLimit ok
+'SuperGap.rep_read' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.block' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.stacks_of_blocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.stacking' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.Edge.stacking_sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.Edge.stacking_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+StackAxioms ok
+SuperGap/SgnDet.lean:253:8: warning: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+SgnDet ok
+SuperGap/SgnProb.lean:612:2: warning: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+SgnProb ok
+SuperGap/SgnNet.lean:99:13: warning: This simp argument is unused:
+  e10
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [e20, e30, e21, e31, e32, e12, if_false, if_true, true_or, or_true, false_or, or_false, ite_mul,
+    zero_mul, sum_ite_eq', sum_ite_eq, mem_univ, add_zero]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+SuperGap/SgnNet.lean:99:85: warning: This simp argument is unused:
+  false_or
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [e10, e20, e30, e21, e31, e32, e12, if_false, if_true, true_or, or_true, or_false, ite_mul,
+    zero_mul, sum_ite_eq', sum_ite_eq, mem_univ, add_zero]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+SuperGap/SgnNet.lean:100:46: warning: This simp argument is unused:
+  sum_ite_eq
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [e10, e20, e30, e21, e31, e32, e12, if_false, if_true, true_or, or_true, false_or, or_false,
+    ite_mul, zero_mul, sum_ite_eq', mem_univ, add_zero]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+SgnNet ok
+SuperGap/SgnLimit.lean:429:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+SuperGap/SgnLimit.lean:589:4: warning: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+SuperGap/SgnLimit.lean:628:21: warning: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+SgnLimit ok
+'SuperGap.Sgn.read' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.Sgn.solv_of_typ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.Sgn.sgn_sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.Sgn.sgn_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+SgnAxioms ok
+SuperGap/GateBlock.lean:100:6: warning: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+GateBlock ok
+SuperGap/GateLimit.lean:284:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+SuperGap/GateLimit.lean:365:2: warning: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+GateLimit ok
+'SuperGap.Edge.gblock' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.Edge.gates_sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.Edge.gates_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+GateAxioms ok
+DepthLower ok
+DepthBits ok
+DepthLimit ok
+DepthUpper ok
+DepthMain ok
+'SuperGap.Depth.one_layer_width' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.Depth.one_layer_width_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.Depth.one_layer_bits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.Depth.one_layer_fails' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.Depth.two_steps' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.Depth.stacking_two_layers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.Depth.two_layers_suffice' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.Depth.least_depth_is_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+DepthAxioms ok
+'SuperGap.card_nets' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.lower_a' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.lower_b' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.lower_c_indep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.lower_c_same' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.matching' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.parity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.table' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.separation_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.separation_le_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.write_products' depends on axioms: [propext]
+'SuperGap.Setup.decoding' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.Setup.write_out' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.p1_fails' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.p2_fails' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.dict_output' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.random_codes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.Setup.realize9' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.Setup.realize' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.Net.Small.size_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.exists_hash' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.dictStage' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.dictStage_width' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.theorem1_perm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.theorem1_and' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.theorem2_and' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.corollary4' depends on axioms: [propext, Classical.choice, Quot.sound]
+Axioms ok
+root import ok
+all 60 files ok
+----
+finished:      2026-12-25 23:59:07 UTC
+wall time:     756 s
+exit code:     0

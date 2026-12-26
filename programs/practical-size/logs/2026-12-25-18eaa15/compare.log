@@ -1,0 +1,12 @@
+command:   python3 log_run.py --compare logs/2026-12-25-18eaa15
+started:   2026-12-26 00:24:28 UTC
+git head:  18eaa15c8dd71675fd80dea90a9a0d2cd800a978; uncommitted changes in the programs it uses: 0
+----
+rows: committed 54, this run 54, different (time not compared): 0
+rows that do not follow from raw.log: 0
+rows whose n was raised after a failed check on the same seeds: 36 of 54 (at most 6 values of n)
+largest failure rate of one code in the final checks: 2.55% at (m, v, design) = ('4096', '1', 'new')
+----
+finished:  2026-12-26 00:24:28 UTC
+wall time: 0 s
+exit code: 0

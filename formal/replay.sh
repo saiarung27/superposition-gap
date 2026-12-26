@@ -1,21 +1,47 @@
 #!/bin/bash
-# Export the main results of Theorems A to H, with everything they depend on, and check them again with the
-# separate checker leanchecker. Run after `lake build`, in this directory.
+# Export the main results with everything they depend on, and check them again with the separate checker
+# leanchecker. Run after `lake build`. Needs python3. Stops with an error at the first failure.
+# leanchecker accepts axioms, so this has to be read together with axioms.sh.
 set -euo pipefail
 cd "$(dirname "$0")"
 T="$(mktemp)"; trap 'rm -f "$T"' EXIT
-check() { # module, name
-  lake env leanexport "SuperGap.$1" -- "SuperGap.$2" > "$T"
-  echo "$2: $(lake env leanchecker --from-export "$T" 2>&1 | tail -1)"
+N=0
+check() { # module, names ...
+  local mod="SuperGap.$1" rc=0 out; shift
+  local names=("${@/#/SuperGap.}")
+  echo "\$ lake env leanexport $mod -- ${names[*]}"
+  lake env leanexport "$mod" -- "${names[@]}" > "$T"
+  # leanexport ends with exit code 0 even if a name does not exist, so look for each theorem in the export
+  python3 - "$T" "${names[@]}" <<'PY'
+import json, sys
+name, thms, n = {0: ""}, set(), 0
+for line in open(sys.argv[1]):
+    d = json.loads(line)
+    if "str" in d or "num" in d:
+        x = d.get("str") or d.get("num"); s = str(x.get("str", x.get("i")))
+        name[d["in"]] = (name[x["pre"]] + "." + s).lstrip(".")
+    elif "thm" in d: thms.add(name[d["thm"]["name"]]); n += 1
+missing = [x for x in sys.argv[2:] if x not in thms]
+if missing: sys.exit("FAILED: not in the export: " + " ".join(missing))
+print(f"  export contains {n} theorems, among them all {len(sys.argv) - 2} named")
+PY
+  echo "\$ lake env leanchecker --from-export FILE"
+  out="$(lake env leanchecker --from-export "$T" 2>&1)" || rc=$?
+  printf '%s\n' "$out" | sed 's/^/  /'; echo "  exit code $rc"
+  [ $rc = 0 ] && [ "$out" = "Lean default kernel accepts the solution" ] || { echo "FAILED: ${names[*]}"; exit 1; }
+  N=$((N + ${#names[@]}))
 }
+echo "== paper: the results listed in SuperGap/Axioms.lean"
+check Final $(sed -n 's/^#print axioms //p' SuperGap/Axioms.lean)
 check Signed corollary4_signed
-check SignedThreshold thresholdA_gen_bits
-check SgnLimit thresholdA_bits
-check SgnLimit thresholdB
-for t in thresholdC_limit thresholdCS_limit thresholdD_limit thresholdD_upper sparse_fails sparseS_fails \
-         thresholdCS_upper_net stacking Edge.stacking_sharp Edge.stacking_upper Sgn.sgn_sharp Sgn.sgn_upper; do
-  check SgnLimit "$t"
-done
-for t in Edge.gates_sharp Edge.gates_upper; do check GateLimit "$t"; done
+echo "== Theorem A";  check SignedThreshold thresholdA_gen_bits; check SgnLimit thresholdA_bits
+echo "== Theorem B";  check SgnLimit thresholdB
+echo "== Theorem C";  for t in thresholdC_limit thresholdCS_limit sparse_fails sparseS_fails; do check SgnLimit $t; done
+echo "== Theorem D";  for t in thresholdD_limit thresholdD_upper; do check SgnLimit $t; done
+echo "== Theorem E";  for t in stacking Edge.stacking_sharp Edge.stacking_upper; do check SgnLimit $t; done
+echo "== Theorem F";  for t in Sgn.sgn_sharp Sgn.sgn_upper thresholdCS_upper_net; do check SgnLimit $t; done
+echo "== Theorem G";  for t in Edge.gates_sharp Edge.gates_upper; do check GateLimit $t; done
+echo "== Theorem H"
 for t in one_layer_width one_layer_width_limit one_layer_bits one_layer_fails two_steps stacking_two_layers \
-         two_layers_suffice least_depth_is_two; do check DepthMain "Depth.$t"; done
+         two_layers_suffice least_depth_is_two; do check DepthMain Depth.$t; done
+echo "all $N results accepted"
