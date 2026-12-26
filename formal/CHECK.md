@@ -1,7 +1,8 @@
 # Record of the check
 
-Every row points to the logs behind it. The names are in the namespace `SuperGap`. The versions, the way to repeat the
-check and its limits are in [`logs/2026-12-25-18eaa15/README.md`](logs/2026-12-25-18eaa15/README.md).
+Every row points to the logs behind it. The names are in the namespace `SuperGap`. The dates are UTC. The versions, the way to repeat the
+check and its limits are in the README of each log folder: [`2026-12-25-18eaa15`](logs/2026-12-25-18eaa15/README.md) and
+[`2026-12-26-2f9b78d`](logs/2026-12-26-2f9b78d/README.md).
 
 | Result | Lean names | Commit | Build | Axioms | Replay | Date |
 |---|---|---|---|---|---|---|
@@ -15,9 +16,11 @@ check and its limits are in [`logs/2026-12-25-18eaa15/README.md`](logs/2026-12-2
 | Theorem F | `Sgn.sgn_sharp`, `Sgn.sgn_upper`, `thresholdCS_upper_net` | 18eaa15 | [log](logs/2026-12-25-18eaa15/build.log) | [log](logs/2026-12-25-18eaa15/axioms.log) | [log](logs/2026-12-25-18eaa15/replay.log) | 2026-12-25 |
 | Theorem G | `Edge.gates_sharp`, `Edge.gates_upper` | 18eaa15 | [log](logs/2026-12-25-18eaa15/build.log) | [log](logs/2026-12-25-18eaa15/axioms.log) | [log](logs/2026-12-25-18eaa15/replay.log) | 2026-12-25 |
 | Theorem H | `Depth.one_layer_width`, `Depth.one_layer_width_limit`, `Depth.one_layer_bits`, `Depth.one_layer_fails`, `Depth.two_steps`, `Depth.stacking_two_layers`, `Depth.two_layers_suffice`, `Depth.least_depth_is_two` | 18eaa15 | [log](logs/2026-12-25-18eaa15/build.log) | [log](logs/2026-12-25-18eaa15/axioms.log) | [log](logs/2026-12-25-18eaa15/replay.log) | 2026-12-25 |
+| Theorem I | `Typ.fraction_le`, `Typ.most_permutations_fail`, `Typ.chain`, `Typ.changing_formats` | 2f9b78d | [log](logs/2026-12-26-2f9b78d/build.log) | [log](logs/2026-12-26-2f9b78d/axioms.log) | [log](logs/2026-12-26-2f9b78d/replay.log) | 2026-12-26 |
+| Theorem J | `And2.and_step`, `And2.and_two_layers` | 2f9b78d | [log](logs/2026-12-26-2f9b78d/build.log) | [log](logs/2026-12-26-2f9b78d/axioms.log) | [log](logs/2026-12-26-2f9b78d/replay.log) | 2026-12-26 |
 
-In short: the build and [`run.sh`](logs/2026-12-25-18eaa15/run-sh.log) end with exit code 0, no axiom other than `propext`, `Classical.choice` and
-`Quot.sound` occurs, and `leanchecker` accepts all the results in the table.
+In short: in both runs the build and `run.sh` ([18eaa15](logs/2026-12-25-18eaa15/run-sh.log), [2f9b78d](logs/2026-12-26-2f9b78d/run-sh.log)) end with exit code 0, no axiom other than `propext`, `Classical.choice` and
+`Quot.sound` occurs, and `leanchecker` accepts all the results in the table. The run at 2f9b78d also covers the rows above Theorem I again.
 
 To repeat all of it: `./verify.sh` in this folder (about 40 minutes on two cores).
 

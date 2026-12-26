@@ -1,0 +1,121 @@
+command:       ./axioms.sh   (in formal/)
+started:       2026-12-26 02:09:43 UTC
+git head:      2f9b78de6210cc1bf83db568d6f45483d5218bdb
+Lean sources:  git tree 22b947f4f8296b666c4ce1efa25b282c3aac1081; uncommitted changes in .lean files: 0
+scripts:       verify.sh a45b85bfcd8b  axioms.sh fc489e7da472  replay.sh 3b1c797f83fd  run.sh 06a6482d6142  expected-axioms.txt 385796b08549  (git blob ids)
+toolchain:     Lean (version 4.38.0-rc2, x86_64-unknown-linux-gnu, commit f0762daa887268d43a6198ba4c4eed7f8e3ad59b, Release)
+Mathlib:       3b556f815b813d7d43e156c4ffc2c07abb413ce0 (manifest: 3b556f815b813d7d43e156c4ffc2c07abb413ce0)
+----
+== SuperGap/Axioms.lean
+'SuperGap.card_nets' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.lower_a' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.lower_b' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.lower_c_indep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.lower_c_same' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.matching' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.parity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.table' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.separation_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.separation_le_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.write_products' depends on axioms: [propext]
+'SuperGap.Setup.decoding' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.Setup.write_out' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.p1_fails' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.p2_fails' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.dict_output' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.random_codes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.Setup.realize9' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.Setup.realize' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.Net.Small.size_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.exists_hash' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.dictStage' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.dictStage_width' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.theorem1_perm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.theorem1_and' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.theorem2_and' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.corollary4' depends on axioms: [propext, Classical.choice, Quot.sound]
+== SuperGap/DepthAxioms.lean
+'SuperGap.Depth.one_layer_width' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.Depth.one_layer_width_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.Depth.one_layer_bits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.Depth.one_layer_fails' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.Depth.two_steps' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.Depth.stacking_two_layers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.Depth.two_layers_suffice' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.Depth.least_depth_is_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+== SuperGap/GateAxioms.lean
+'SuperGap.Edge.gblock' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.Edge.gates_sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.Edge.gates_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+== SuperGap/SgnAxioms.lean
+'SuperGap.Sgn.read' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.Sgn.solv_of_typ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.Sgn.sgn_sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.Sgn.sgn_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+== SuperGap/SignedAxioms.lean
+'SuperGap.lower_c_indep_g' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.lower_c_same_g' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.lower_c_indep_signed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.lower_c_same_signed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.corollary4_signed' depends on axioms: [propext, Classical.choice, Quot.sound]
+== SuperGap/StackAxioms.lean
+'SuperGap.rep_read' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.block' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.stacks_of_blocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.stacking' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.Edge.stacking_sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.Edge.stacking_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+== SuperGap/ThresholdAxioms.lean
+'SuperGap.thresholdA' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.thresholdA_bits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.tripleB_abstract' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.mode_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.thresholdB' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.decode_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.E1_union' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.E3_union' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.E2_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.load_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.thresholdC_main' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.netC_yout' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.netC_mem_nets' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.thresholdA_gen' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.thresholdA_gen_bits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.thresholdA_signed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.decodeS_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.meet_code_law' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.thresholdCS_main' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.decodeD' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.thresholdD_main' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.netD_youtD' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.netD_mem_nets' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.zero_pattern_fails' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.Pr_no_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.thresholdD_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.thresholdD_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.thresholdC_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.thresholdCS_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.sparse_fails' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.thresholdCS_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.thresholdCS_upper_net' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.sparseS_fails' depends on axioms: [propext, Classical.choice, Quot.sound]
+== SuperGap/TypicalAxioms.lean
+'SuperGap.Typ.fraction_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.Typ.most_permutations_fail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.Typ.chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.Typ.changing_formats' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.And2.and_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SuperGap.And2.and_two_layers' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+print commands: 93, results: 93
+axioms that occur, with the number of results that use them:
+     92 Classical.choice
+     92 Quot.sound
+     93 propext
+diff expected-axioms.txt output:
+no difference
+----
+finished:      2026-12-26 02:10:46 UTC
+wall time:     63 s
+exit code:     0

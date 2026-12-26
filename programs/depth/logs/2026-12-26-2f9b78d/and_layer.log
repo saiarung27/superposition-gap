@@ -1,0 +1,13 @@
+command:   python3 and_layer.py LOGDIR/and_layer.csv   (in programs/depth)
+started:   2026-12-26 02:40:20 UTC
+git head:  2f9b78de6210cc1bf83db568d6f45483d5218bdb; uncommitted changes in this folder: 0
+versions:  Python 3.13.18, numpy 2.5.3, scipy 1.18.1, jax 0.12.2, jaxlib 0.12.2, gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0, x86_64
+----
+[1000, 2092, 3608, 3608, 1, 9, 6, 600, 90, 0, 0, 4.1]
+[4096, 5584, 6996, 6996, 1, 11, 6, 600, 82, 0, 0, 23.2]
+[16384, 13252, 13420, 13420, 1, 12, 6, 400, 57, 0, 0, 65.6]
+[65536, 29304, 27324, 29304, 1, 13, 6, 200, 40, 0, 0, 174.5]
+----
+finished:  2026-12-26 02:44:47 UTC
+wall time: 268 s
+exit code: 0

@@ -1,0 +1,21 @@
+command:   gcc -O3 -march=native -o onelayer onelayer.c && python3 sweep.py LOGDIR/one_layer.csv LOGDIR/one_layer_calls.csv   (in programs/depth)
+started:   2026-12-26 02:35:17 UTC
+git head:  2f9b78de6210cc1bf83db568d6f45483d5218bdb; uncommitted changes in this folder: 0
+versions:  Python 3.13.18, numpy 2.5.3, scipy 1.18.1, jax 0.12.2, jaxlib 0.12.2, gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0, x86_64
+----
+done 1024 1 893 6 1
+done 1024 2 1408 7 2
+done 4096 1 1872 7 2
+done 4096 2 2769 7 3
+done 16384 1 3829 8 5
+done 16384 2 5775 8 9
+done 65536 1 7926 7 6
+done 65536 2 11835 8 19
+done 262144 1 16574 9 35
+done 262144 2 24103 8 37
+done 1048576 1 34463 9 109
+done 1048576 2 52088 10 234
+----
+finished:  2026-12-26 02:40:20 UTC
+wall time: 303 s
+exit code: 0

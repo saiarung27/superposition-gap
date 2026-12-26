@@ -1,0 +1,13 @@
+command:   python3 log_run.py LOGDIR, last step   (in programs/depth)
+started:   2026-12-26 03:00:31 UTC
+git head:  2f9b78de6210cc1bf83db568d6f45483d5218bdb; uncommitted changes in this folder: 0
+versions:  Python 3.13.18, numpy 2.5.3, scipy 1.18.1, jax 0.12.2, jaxlib 0.12.2, gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0, x86_64
+----
+two_layer: rows committed 12, this run 12, entries compared 144, different 0
+one_layer: rows committed 12, this run 12, entries compared 132, different 0
+and_layer: rows committed 4, this run 4, entries compared 44, different 0
+trained: rows committed 24, this run 24, entries compared 240, different 0
+trained_weak_pull: rows committed 28, this run 28, entries compared 224, different 0
+----
+finished:  2026-12-26 03:00:31 UTC
+exit code: 0
