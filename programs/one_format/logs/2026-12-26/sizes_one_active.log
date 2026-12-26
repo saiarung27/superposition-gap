@@ -1,0 +1,12 @@
+command:  for x in "1024 4 38" "4096 4 85" "16384 4 190" "65536 5 343"; do ./sizes $x 1 1 3000; done   (in programs/one_format)
+started:  2026-12-26 17:45:29 UTC
+git head: 1123a34dabb526e7e0cea4c1ad4f9a119ee5daba; uncommitted changes here: 0
+versions: Python 3.13.18 numpy 2.5.3 torch 2.16.0+cu132, gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0
+----
+m=1024 C=4 P=38 v=1: numbers=152 units=304 units/m=0.297  EXACT for every set, checked in whole numbers; largest error 0.0000, largest weight 7.132
+m=4096 C=4 P=85 v=1: numbers=340 units=680 units/m=0.166  EXACT for every set, checked in whole numbers; largest error 0.0000, largest weight 5.596
+m=16384 C=4 P=190 v=1: numbers=760 units=1520 units/m=0.093  EXACT for every set, checked in whole numbers; largest error 0.0000, largest weight 6.875
+m=65536 C=5 P=343 v=1: numbers=1715 units=3430 units/m=0.052  EXACT for every set, checked in whole numbers; largest error 0.0000, largest weight 4.076
+----
+wall time: 401 s
+exit code: 0

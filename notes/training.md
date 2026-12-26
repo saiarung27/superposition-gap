@@ -9,6 +9,8 @@ Status: experiments, not proofs. Logs: [`programs/depth/logs/2026-12-26-theorem-
 - Theorem K says that a good step of the last kind *exists*. Training did not find one that lasts at m = 1,024, even with as many units as the exact construction needs.
 - With two active features no kind of step lasted for 100 steps, and two layers were not better than one.
 
+**Update:** the last point is traced to its cause and repaired, with the format given, in [`one-format.md`](one-format.md). A language model (GPT-2 small) is tested there too.
+
 ## Set-up
 
 m features, a learned format of n numbers for each, trained together with four permutations. Then the format is frozen and only the weights of a step are trained, for two fresh random permutations, with noise of size 0.3 on the input (format vectors have size 1) and a penalty on the distance to

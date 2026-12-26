@@ -1,0 +1,10 @@
+command:  for x in "16384 4 900" "65536 4 1800"; do ./sizes $x 3 1 1500; done   (in programs/one_format)
+started:  2026-12-26 19:02:31 UTC
+git head: 6cd0d83667fe4ebb24f587d36e36066e09c9e43f; uncommitted changes here: 0
+versions: Python 3.13.18 numpy 2.5.3 torch 2.16.0+cu132, gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0
+----
+m=16384 C=4 P=900 v=3: numbers=3600 units=21600 units/m=1.318  NO weights found (stopped after 10 of 3600 numbers failed)
+m=65536 C=4 P=1800 v=3: numbers=7200 units=43200 units/m=0.659  NO weights found (stopped after 18 of 7200 numbers failed)
+----
+wall time: 92 s
+exit code: 0

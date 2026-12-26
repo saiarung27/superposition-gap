@@ -1,0 +1,9 @@
+command:  python3 programs.py gates 512 12 192 2 100 400 0 1 .25   (in programs/one_format)
+started:  2026-12-26 17:55:01 UTC
+git head: 1123a34dabb526e7e0cea4c1ad4f9a119ee5daba; uncommitted changes here: 0
+versions: Python 3.13.18 numpy 2.5.3 torch 2.16.0+cu132, gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0
+----
+gates m=512 d=2304 units per layer=27648 (54.00 m) v=2 layers=100 noise=0.0: 29410 states checked (29410 not empty), 0 read wrongly (threshold 0.700, two features share at most 3 of 12 keys), largest distance to the exact state 0.083 C, largest certificate error 0.100 (limit 0.250), 313s
+----
+wall time: 317 s
+exit code: 0

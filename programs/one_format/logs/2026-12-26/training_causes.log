@@ -1,0 +1,46 @@
+command:  python3 diagnose.py format 256 256 1024 2 4000 0 4 .03; python3 diagnose.py free 256 256 1024 2 4000 0 4 .03; ./sizes 256 4 64 2 0 3000   (in programs/one_format)
+started:  2026-12-26 18:55:14 UTC
+git head: 6cd0d83667fe4ebb24f587d36e36066e09c9e43f; uncommitted changes here: 0
+versions: Python 3.13.18 numpy 2.5.3 torch 2.16.0+cu132, gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0
+----
+format n=1024 noise=0.03 loss=2.62e-03
+   units that are never on, in all: 573 of 1024
+2. worst error of each output number over all pairs: sorted [0.17, 0.21, 0.25, 0.27, 0.3, 0.33, 0.38, 0.41, 0.46, 0.52, 0.57, 0.74, 1.04]
+   output numbers with an error above 0.25: 213 of 256 | pairs with such an error: 0.2887 | single features: 254 of 256
+   units that are never on: at good numbers 118 of 172 | at bad numbers 455 of 852
+3. size of the Jacobian at clean states: largest factor 4.61 | typical factor for a random error 0.75
+   random error 0.01 in every number -> 0.007   random error 0.03 in every number -> 0.022   random error 0.1 in every number -> 0.081   random error 0.3 in every number -> 0.398   random error 1.0 in every number -> 1.760
+   step 1: error of the median chain 0.234, 99% 0.583, worst 1.083
+   step 2: error of the median chain 0.291, 99% 0.766, worst 1.126
+   step 3: error of the median chain 0.363, 99% 1.000, worst 2.347
+   step 4: error of the median chain 0.487, 99% 1.062, worst 2.175
+   step 5: error of the median chain 0.692, 99% 1.496, worst 5.024
+   step 6: error of the median chain 0.891, 99% 1.648, worst 8.761
+   step 7: error of the median chain 1.000, 99% 3.539, worst 14.507
+   step 8: error of the median chain 1.000, 99% 9.486, worst 50.304
+   step 9: error of the median chain 1.238, 99% 29.445, worst 191.791
+   step 10: error of the median chain 2.385, 99% 118.856, worst 572.723
+   step 11: error of the median chain 8.334, 99% 545.562, worst 2865.509
+   step 12: error of the median chain 24.544, 99% 1588.469, worst 9042.205
+free n=1024 noise=0.03 loss=9.10e-05
+   units that are never on, in all: 331 of 1024
+2. worst error of each output number over all pairs: sorted [0.04, 0.04, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.06, 0.06, 0.06, 0.07, 0.09]
+   output numbers with an error above 0.25: 0 of 256 | pairs with such an error: 0.0000 | single features: 0 of 256
+3. size of the Jacobian at clean states: largest factor 1.57 | typical factor for a random error 0.24
+   random error 0.01 in every number -> 0.003   random error 0.03 in every number -> 0.008   random error 0.1 in every number -> 0.038   random error 0.3 in every number -> 0.211   random error 1.0 in every number -> 1.081
+   step 1: error of the median chain 0.017, 99% 0.040, worst 0.101
+   step 2: error of the median chain 0.021, 99% 0.060, worst 0.100
+   step 3: error of the median chain 0.024, 99% 0.079, worst 0.121
+   step 4: error of the median chain 0.027, 99% 0.099, worst 0.170
+   step 5: error of the median chain 0.032, 99% 0.122, worst 0.172
+   step 6: error of the median chain 0.036, 99% 0.142, worst 0.248
+   step 7: error of the median chain 0.043, 99% 0.167, worst 0.273
+   step 8: error of the median chain 0.050, 99% 0.210, worst 0.323
+   step 9: error of the median chain 0.060, 99% 0.241, worst 0.384
+   step 10: error of the median chain 0.071, 99% 0.287, worst 0.482
+   step 11: error of the median chain 0.082, 99% 0.338, worst 0.551
+   step 12: error of the median chain 0.098, 99% 0.402, worst 0.556
+m=256 C=4 P=64 v=2: numbers=256 units=1024 units/m=4.000  EXACT for every set, checked in whole numbers; largest error 0.2100, largest weight 0.468
+----
+wall time: 100 s
+exit code: 0

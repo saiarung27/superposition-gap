@@ -76,6 +76,8 @@ The vector itself takes values up to about m and differs from layer to layer, si
 
 ## Not covered
 
+**Update:** most of these points are settled by Theorems L, M and N in [`one-format.md`](one-format.md): one format for all permutations, OR, XOR and "a and not b", no slots, and how large errors one layer can remove completely.
+
 - **Noise of useful size.** (e) allows errors of about m^(−3/2) for reshufflings and less for AND gates. Theorem J's network, with weights at most 4 and two layers per step, is far more robust. Whether one layer and a linear map can also remove errors of
   constant size at width √m up to logarithms is open.
 - **One format for all permutations.** (a) leaves out a fraction T/(5m). In this format some permutations do have no tables, for example if X_p fills a small square of keys. Whether another format does every permutation in one layer is open.

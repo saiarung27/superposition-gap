@@ -1,0 +1,11 @@
+command:  for e in 0 0.01 0.03; do python3 programs.py perm 1024 4 64 1 1000 200 $e 1 .1; done   (in programs/one_format)
+started:  2026-12-26 17:54:06 UTC
+git head: 1123a34dabb526e7e0cea4c1ad4f9a119ee5daba; uncommitted changes here: 0
+versions: Python 3.13.18 numpy 2.5.3 torch 2.16.0+cu132, gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0
+----
+perm m=1024 d=256 units per layer=512 (0.50 m) v=1 layers=1000 noise=0.0: 200000 states checked (200000 not empty), 0 read wrongly (threshold 0.875, two features share at most 3 of 4 keys), largest distance to the exact state 0.000 C, largest certificate error 0.350 (limit 0.500), 17s
+perm m=1024 d=256 units per layer=512 (0.50 m) v=1 layers=1000 noise=0.01: 200000 states checked (200000 not empty), 0 read wrongly (threshold 0.875, two features share at most 3 of 4 keys), largest distance to the exact state 0.000 C, largest certificate error 0.350 (limit 0.500), 17s
+perm m=1024 d=256 units per layer=512 (0.50 m) v=1 layers=1000 noise=0.03: 200000 states checked (200000 not empty), 2 read wrongly (threshold 0.875, two features share at most 3 of 4 keys), largest distance to the exact state 0.256 C, largest certificate error 0.350 (limit 0.500), 17s
+----
+wall time: 55 s
+exit code: 0

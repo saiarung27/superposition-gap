@@ -1,0 +1,14 @@
+command:  for x in "1024 4 95" "4096 4 237" "16384 4 592"; do ./sizes $x 2 1 1500; done; echo "from random weights:"; for x in "4096 4 256" "16384 4 700"; do RANDOM_START=1 ./sizes $x 2 1 2000; done   (in programs/one_format)
+started:  2026-12-26 17:52:10 UTC
+git head: 1123a34dabb526e7e0cea4c1ad4f9a119ee5daba; uncommitted changes here: 0
+versions: Python 3.13.18 numpy 2.5.3 torch 2.16.0+cu132, gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0
+----
+m=1024 C=4 P=95 v=2: numbers=380 units=1520 units/m=1.484  EXACT for every set, checked in whole numbers; largest error 0.2468, largest weight 0.545
+m=4096 C=4 P=237 v=2: numbers=948 units=3792 units/m=0.926  EXACT for every set, checked in whole numbers; largest error 0.2498, largest weight 0.534
+m=16384 C=4 P=592 v=2: numbers=2368 units=9472 units/m=0.578  EXACT for every set, checked in whole numbers; largest error 0.2397, largest weight 0.519
+from random weights:
+m=4096 C=4 P=256 v=2: numbers=1024 units=4096 units/m=1.000  EXACT for every set, checked in whole numbers; largest error 0.2104, largest weight 0.432
+m=16384 C=4 P=700 v=2: numbers=2800 units=11200 units/m=0.684  EXACT for every set, checked in whole numbers; largest error 0.2104, largest weight 0.359
+----
+wall time: 116 s
+exit code: 0
