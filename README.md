@@ -22,6 +22,8 @@ This repository contains a paper, a Lean 4 proof and test programs that show whe
 | Path | What it is |
 |---|---|
 | [`paper/gap.pdf`](paper/gap.pdf) | The paper ([source](paper/gap.tex)) |
+| [`paper/layers.pdf`](paper/layers.pdf) | Draft on layers per step, Theorems H--K ([source](paper/layers.tex)); not peer reviewed |
+| [`notes/`](notes) | Theorem notes A--N with exact scope and limits |
 | [`formal/`](formal/README.md) | The Lean 4 proof, with a table of what it covers |
 | [`programs/`](programs) | Programs that build the networks and test them |
 
@@ -52,7 +54,7 @@ The programs test the constructions. The proofs are in the paper, and the main o
 
 ## Status
 
-The main theorems are checked in Lean, but not every statement in the paper is. [`formal/README.md`](formal/README.md) lists what is covered and what is not, and [`formal/CHECK.md`](formal/CHECK.md) points to the logs of the check. The paper has not been peer reviewed. We found no earlier treatment of this gap by a change of the code, but we may have missed one. Corrections are welcome as issues.
+On branch `research/signed-codes` (and fix branches from it) the main theorem statements A--N are checked in Lean, but not every statement or gloss in the notes is. The layers draft covers H--K; L--N are in `notes/one-format.md`. Constants are large and no expert has reviewed the new theorems. [`formal/README.md`](formal/README.md) lists what is covered and what is not, and [`formal/CHECK.md`](formal/CHECK.md) points to the logs of the check. The paper has not been peer reviewed. We found no earlier treatment of this gap by a change of the code, but we may have missed one. Corrections are welcome as issues.
 
 ## Author
 
