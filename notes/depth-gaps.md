@@ -7,9 +7,8 @@ open is listed at the end.
 ## Plain summary
 
 - **Theorem I.** Theorem H says that for every format *some* permutation cannot be done by one layer at width O(√(m log m)). In fact *almost all* permutations
-  cannot, if every neuron takes a bounded number of values. This is so for any real weights. Noise in the state does not help. Formats that change from step to step do not help
-  in long stacks either.
-- **Theorem J.** A layer of AND gates takes two network layers, like a layer that only moves features. Theorem G used 24.
+  cannot, if every neuron takes a bounded number of values. This is so for any real weights. Noise independent of the feature does not help in the strict sense below. Changing formats does not allow a long stack in which every step works for at least a fixed fraction of permutations; a specific long stack of rare permutations is not ruled out.
+- **Theorem J.** A layer of AND gates takes two network layers in the slot format below, with bounded fan-out F, random codes in the density window of Theorem E, and threshold readout. This is not the same interface as Theorem G, which used 24 layers without the fan-out bound; do not read it as an unqualified 24-to-2 improvement.
 
 ## Setting
 
@@ -17,8 +16,8 @@ m features, n neurons, one feature active. A format is an injective map φ from 
 values differ by at most K. So a neuron with b bits has K < 2^b. For a permutation π and formats φ, ψ:
 
 - **Exact step**: φ(j) ↦ ψ(π(j)) for all j, by one layer σ_i(Σ_p W_ip x_p + b_i) with real weights and monotone σ_i.
-- **Noisy step**: random noise η, of any distribution that does not depend on j, is added to φ(j). For every j and every neuron i the output is within 1/2 of ψ(π(j))_i
-  with probability more than 1/2. Exact steps are the case η = 0.
+- **Noisy step**: random noise η, of any distribution that does not depend on j, is added to φ(j). For every j and every neuron i the output is strictly within 1/2 of ψ(π(j))_i (distance < 1/2)
+  with probability more than 1/2. Exact steps are the case η = 0. The strict inequality matters: with ≤ 1/2 a constant output at the midpoint would satisfy the definition.
 
 ## Theorem I
 
@@ -32,7 +31,7 @@ So if half of all permutations can be done, n ≥ c·√m·log m / (b + 1) for n
 **(b)** (`most_permutations_fail`) For all C, K, ε > 0 and all large m: at width n ≤ C√(m log₂ m) fewer than a fraction ε of all permutations have a one-layer step, exact or noisy.
 
 **(c)** (`chain`, `changing_formats`) Fix formats φ_0, …, φ_T of range K in advance, not necessarily equal. Suppose for every t < T a fraction δ of all permutations has a one-layer step from φ_t to
-φ_(t+1). At width C√(m log₂ m) and for large m, then T ≤ ln m / ln ln m. So a stack that is longer cannot have one layer in every step.
+φ_(t+1). At width C√(m log₂ m) and for large m, then T ≤ ln m / ln ln m. So a longer stack cannot have, at every step, one layer that works for at least a fraction δ of all permutations. It does not rule out a specific long stack whose steps are rare permutations.
 
 ### Proof
 
@@ -40,8 +39,8 @@ So if half of all permutations can be done, n ≥ c·√m·log m / (b + 1) for n
 X = Y: otherwise Σ_(X∖Y) w·φ = Σ_(Y∖X) w·φ, with equally many terms on both sides, but every term on the left is larger than every term on the right. This is Chow's theorem (1961) on threshold functions.
 
 **2. A step cuts sets** (`Exact.ord`, `Noisy.ord`, `Ord.cut_up`, `Ord.cut_lo`). Let T = {j : ψ_i(j) > c} and X = π⁻¹(T). Then X is cut on φ by row i of the weights. For exact steps this is monotonicity.
-For noisy steps let j ∈ X, k ∉ X and suppose w·φ(j) ≤ w·φ(k). Then for every value of the noise the output for j is at most the output for k. But the targets differ by at least 1, so "j is within 1/2" and
-"k is within 1/2" exclude each other, and two events of probability more than 1/2 cannot do so. The same holds for {ψ_i < c} with −w.
+For noisy steps let j ∈ X, k ∉ X and suppose w·φ(j) ≤ w·φ(k). Then for every value of the noise the output for j is at most the output for k. But the targets differ by at least 1, so "j is strictly within 1/2" and
+"k is strictly within 1/2" exclude each other, and two events of probability more than 1/2 cannot do so. The same holds for {ψ_i < c} with −w.
 
 **3. Mass.** Let c_i be a median of φ_i, a_φ(j) the number of neurons with φ_i(j) ≠ c_i, and mass(φ) = Σ_j a_φ(j).
 

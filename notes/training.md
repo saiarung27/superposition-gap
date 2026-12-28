@@ -13,8 +13,8 @@ Status: experiments, not proofs. Logs: [`programs/depth/logs/2026-12-26-theorem-
 
 ## Set-up
 
-m features, a learned format of n numbers for each, trained together with four permutations. Then the format is frozen and only the weights of a step are trained, for two fresh random permutations, with noise of size 0.3 on the input (format vectors have size 1) and a penalty on the distance to
-the exact format. Then the two fresh steps are applied in random order, 100 in a row, from a clean start and without repair. Kinds of step:
+m features, a learned format of n numbers for each, trained together with four permutations. Then the format is frozen and only the weights of a step are trained, for two random permutations (the format was co-trained with permutations; only the steps are fresh, unseen-permutation generalisation was not tested), with noise of size 0.3 on the input (format vectors have size 1) and a penalty on the distance to
+the exact format. Then the two steps are applied in random order, 100 in a row, from a clean start and without repair. Kinds of step:
 
 - **one**: x ↦ relu(Wx + b)
 - **map**: x ↦ A·relu(Bx + c) + d, with n ReLU units, as in an MLP block
