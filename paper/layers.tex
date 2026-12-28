@@ -243,6 +243,8 @@ Computation in superposition was modelled by H\"anni et al.\ \cite{HMVC} and by 
 
 \emph{Error correction in language models.} Ferreira da Silva and Heimersheim \cite{FH} disturb the residual stream of several language models and find behaviour consistent with the correction of small errors in the directions of features. Janiak et al.\ \cite{Jan} describe stable regions in the residual stream. The growth factor in Table~\ref{tab:train} could be measured in such models, block by block.
 
+Randomized Hadamard rotation to spread coordinate error is a known ingredient, as in QuaRot \cite{QuaRot}; the rotation used here is not claimed as new. Robust memorization width and parameter bounds for ReLU networks are studied by Kim, Moon and Yun \cite{KMY}; their setting is label robustness for a dataset, whereas here one format must serve all permutations with exact state return.
+
 We found no earlier statement of Theorems \ref{thm:two}(b), (c), \ref{thm:typ}, \ref{thm:and} and \ref{thm:one}, but we cannot exclude that one exists.
 
 \section*{Use of AI}
@@ -261,8 +263,10 @@ This work was AI-assisted. The theorems were checked in Lean. The author is resp
 \bibitem{Hall} P.~Hall, On representatives of subsets, J.~London Math.\ Soc.\ 10 (1935), 26--30.
 \bibitem{HMVC} K.~H\"anni, J.~Mendel, D.~Vaintrob and L.~Chan, Mathematical models of computation in superposition, arXiv:2408.05451, 2024.
 \bibitem{Jan} J.~Janiak, J.~Karwowski, C.~S.~Mangat, G.~Giglemiani, N.~Petrova and S.~Heimersheim, Characterizing stable regions in the residual stream of LLMs, arXiv:2409.17113v4, 2024.
+\bibitem{KMY} Y.~Kim, C.~Moon and C.~Yun, The cost of robustness: tighter bounds on parameter complexity for robust memorization in ReLU nets, arXiv:2510.24643, 2025.
 \bibitem{NLB} E.~Nichani, J.~D.~Lee and A.~Bietti, Understanding factual recall in transformers via associative memories, arXiv:2412.06538, 2024.
 \bibitem{Palm} G.~Palm, On associative memory, Biol.\ Cybern.\ 36 (1980), 19--31.
+\bibitem{QuaRot} S.~Ashkboos et al., QuaRot: outlier-free 4-bit inference in rotated LLMs, arXiv:2404.00456, 2024.
 \bibitem{Radon} J.~Radon, Mengen konvexer K\"orper, die einen gemeinsamen Punkt enthalten, Math.\ Ann.\ 83 (1921), 113--115.
 \bibitem{Will} D.~J.~Willshaw, O.~P.~Buneman and H.~C.~Longuet-Higgins, Non-holographic associative memory, Nature 222 (1969), 960--962.
 \bibitem{YSJ} C.~Yun, S.~Sra and A.~Jadbabaie, Small ReLU networks are powerful memorizers: a tight analysis of memorization capacity, arXiv:1810.07770v3, 2019.
