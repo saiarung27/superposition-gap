@@ -1,0 +1,23 @@
+check,ok,detail
+cap y0 g0.3,1,count=22 bound=48.856
+cap y0 g0.5,1,count=7 bound=30.231
+cap y0 g0.8,1,count=1 bound=9.383
+cap y1 g0.3,1,count=14 bound=48.856
+cap y1 g0.5,1,count=7 bound=30.231
+cap y1 g0.8,1,count=2 bound=9.383
+cap y2 g0.3,1,count=12 bound=48.856
+cap y2 g0.5,1,count=6 bound=30.231
+cap y2 g0.8,1,count=2 bound=9.383
+cap y3 g0.3,1,count=32 bound=48.856
+cap y3 g0.5,1,count=0 bound=30.231
+cap y3 g0.8,1,count=0 bound=9.383
+product 1 1,1,
+product 1 -1,1,
+product -1 1,1,
+product -1 -1,1,
+product empty,1,
+product singleton,1,
+product complement,1,
+fingerprint target,1,inner=6.0
+fingerprint nontarget max = n/2 only at target pattern,1,max=6.0
+fingerprint margin^2 = s/n,1,ratio_sq=0.333333 s/n=0.333333
