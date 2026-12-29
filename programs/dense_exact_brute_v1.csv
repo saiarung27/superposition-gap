@@ -1,0 +1,15 @@
+check,value,bound,pass
+max_good_per_function_pi_3cycle,4,4,1
+functions_checked,256,256,1
+codebooks_total,64,64,1
+bound_attained,4,4,1
+dist_good_count_0_num_functions,57,,1
+dist_good_count_1_num_functions,100,,1
+dist_good_count_2_num_functions,54,,1
+dist_good_count_3_num_functions,36,,1
+dist_good_count_4_num_functions,9,,1
+union_good_B2,4,16,1
+mutation_r0_bound_violated,4,1,1
+pi_identity_f_identity_good,64,64,1
+pi_identity_max_good,64,64,1
+designed_codebook_realised,1,1,1
